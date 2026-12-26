@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: silver-dock\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 23:14+0100\n"
+"POT-Creation-Date: 2026-12-25 22:20+0100\n"
 "PO-Revision-Date: 2026-09-19 10:07+0200\n"
 "Last-Translator: \n"
 "Language-Team: none\n"
@@ -14,218 +14,210 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: dock.js:230
+#: dock.js:233
 msgid "Dock"
 msgstr "Dock"
 
-#: dock.js:1242
+#: dock.js:1285
 msgid "Dock Settings"
 msgstr "Dock-Einstellungen"
 
-#: files.js:24 places.js:70
+#: files.js:17 places.js:72
 #, javascript-format
 msgid "Cannot open %s"
 msgstr "%s kann nicht geöffnet werden"
 
-#: files.js:85
+#: files.js:89
 msgid "No files"
 msgstr "Keine Dateien"
 
-#: files.js:160
+#: files.js:161
 msgid "Recent Files"
 msgstr "Zuletzt geöffnet"
 
-#: places.js:40 prefs.js:201
+#: media.js:106
+msgid "Previous"
+msgstr "Zurück"
+
+#: media.js:107
+msgid "Play or pause"
+msgstr "Wiedergabe oder Pause"
+
+#: media.js:108
+msgid "Next"
+msgstr "Weiter"
+
+#: places.js:44 prefs.js:187
 msgid "Trash"
 msgstr "Papierkorb"
 
-#: places.js:42 prefs.js:203
+#: places.js:46 prefs.js:185
 msgid "Downloads"
 msgstr "Downloads"
 
-#: places.js:44
+#: places.js:48
 msgid "System Load"
 msgstr "Systemlast"
 
-#: places.js:62
+#: places.js:66
 msgid "No system monitor installed"
 msgstr "Keine Systemüberwachung installiert"
 
-#: places.js:62
+#: places.js:66
 msgid "Install GNOME System Monitor or Resources."
 msgstr "GNOME Systemüberwachung oder Ressourcen installieren."
 
-#: places.js:75
+#: places.js:86
 msgid "Open Folder"
 msgstr "Ordner öffnen"
 
-#: places.js:75
+#: places.js:86
 msgid "Open"
 msgstr "Öffnen"
 
-#: places.js:77
+#: places.js:88
 msgid "Empty Trash"
 msgstr "Papierkorb leeren"
 
-#: places.js:80
+#: places.js:91
 msgid "Eject"
 msgstr "Auswerfen"
 
-#: places.js:80
+#: places.js:91
 msgid "Unmount"
 msgstr "Aushängen"
 
-#: places.js:88
+#: places.js:99
 msgid "Cannot empty the trash"
 msgstr "Der Papierkorb kann nicht geleert werden"
 
-#: places.js:93
+#: places.js:104
 #, javascript-format
 msgid "Cannot eject %s"
 msgstr "%s kann nicht ausgeworfen werden"
 
-#: places.js:94
+#: places.js:105
 #, javascript-format
 msgid "Cannot unmount %s"
 msgstr "%s kann nicht ausgehängt werden"
 
-#: prefs.js:129
+#: prefs.js:131
 msgid "General"
 msgstr "Allgemein"
 
-#: prefs.js:130
+#: prefs.js:132
 msgid "Position"
 msgstr "Position"
 
-#: prefs.js:131
+#: prefs.js:133
 msgid "Screen edge"
 msgstr "Bildschirmrand"
 
-#: prefs.js:132
+#: prefs.js:134
 msgid "Bottom"
 msgstr "Unten"
 
-#: prefs.js:132
+#: prefs.js:134
 msgid "Top"
 msgstr "Oben"
 
-#: prefs.js:132
+#: prefs.js:134
 msgid "Left"
 msgstr "Links"
 
-#: prefs.js:132
+#: prefs.js:134
 msgid "Right"
 msgstr "Rechts"
 
-#: prefs.js:133
+#: prefs.js:135
 msgid "A dock on every monitor"
 msgstr "Ein Dock auf jedem Monitor"
 
-#: prefs.js:135
+#: prefs.js:137
 msgid "Top bar"
 msgstr "Obere Leiste"
 
-#: prefs.js:136
+#: prefs.js:138
 msgid "Keep the top bar"
 msgstr "Obere Leiste behalten"
 
-#: prefs.js:137
+#: prefs.js:139
 msgid "Top bar in the dock's look"
 msgstr "Obere Leiste im Look des Docks"
 
-#: prefs.js:139
+#: prefs.js:141
 msgid "Buttons lift on hover instead of lighting up"
 msgstr "Knöpfe heben sich beim Überfahren, statt aufzuleuchten"
 
-#: prefs.js:141
+#: prefs.js:143
 msgid "Light up the button of an open menu"
 msgstr "Knopf eines offenen Menüs hervorheben"
 
-#: prefs.js:143
-msgid "Weather next to the clock"
-msgstr "Wetter neben der Uhr"
-
-#: prefs.js:144
-msgid "The place you type in and your IP address go to Open-Meteo"
-msgstr "Der eingegebene Ort und deine IP-Adresse gehen an Open-Meteo"
-
 #: prefs.js:145
-msgid "Place, the weather comes from Open-Meteo"
-msgstr "Ort, das Wetter kommt von Open-Meteo"
-
-#: prefs.js:149
-msgid "Unit"
-msgstr "Einheit"
-
-#: prefs.js:149
-msgid "Celsius, km/h"
-msgstr "Celsius, km/h"
-
-#: prefs.js:149
-msgid "Fahrenheit, mph"
-msgstr "Fahrenheit, mph"
-
-#: prefs.js:150
 msgid "Hiding"
 msgstr "Ausblenden"
 
-#: prefs.js:151
+#: prefs.js:146
 msgid "Hide when a window overlaps the bar"
 msgstr "Ausblenden, wenn ein Fenster die Leiste überdeckt"
 
-#: prefs.js:152
+#: prefs.js:147
 msgid "Only come back when the pointer pushes against the edge"
 msgstr "Nur zurückkommen, wenn der Zeiger gegen den Rand drückt"
 
-#: prefs.js:154
+#: prefs.js:148
+msgid "Bar springs back in after hiding"
+msgstr "Leiste federt beim Wiedereinblenden"
+
+#: prefs.js:150
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: prefs.js:155
+#: prefs.js:151
 msgid "Bar"
 msgstr "Leiste"
 
-#: prefs.js:156
+#: prefs.js:152
 msgid "Design"
 msgstr "Design"
 
-#: prefs.js:156
+#: prefs.js:152
 msgid "Silver Dock"
 msgstr "Silver Dock"
 
-#: prefs.js:156
+#: prefs.js:152
 msgid "Floating"
 msgstr "Schwebend"
 
-#: prefs.js:158
+#: prefs.js:152
+msgid "Transparent"
+msgstr "Transparent"
+
+#: prefs.js:154
 msgid "Separate islands for menu, apps and clock"
 msgstr "Eigene Inseln für Menü, Apps und Uhr"
 
-#: prefs.js:160
-msgid "Pill behind the tray icons"
-msgstr "Pille hinter den Tray-Symbolen"
-
-#: prefs.js:161
+#: prefs.js:156
 msgid "Distance from screen edge"
 msgstr "Abstand zum Bildschirmrand"
 
-#: prefs.js:162
+#: prefs.js:160
 msgid "Corner radius"
 msgstr "Eckenradius"
 
-#: prefs.js:163
+#: prefs.js:161
 msgid "Shadow"
 msgstr "Schatten"
 
-#: prefs.js:164
+#: prefs.js:162
 msgid "Separators"
 msgstr "Trennlinien"
 
-#: prefs.js:165
+#: prefs.js:163
 msgid "Blur the wallpaper behind the bar"
 msgstr "Hintergrundbild hinter der Leiste weichzeichnen"
 
-#: prefs.js:165
+#: prefs.js:164
 msgid "Strength"
 msgstr "Stärke"
 
@@ -273,322 +265,515 @@ msgstr "Dunkel"
 msgid "As the system"
 msgstr "Wie das System"
 
-#: prefs.js:173
+#: prefs.js:174
 msgid "Color"
 msgstr "Farbe"
 
-#: prefs.js:174
+#: prefs.js:175
 msgid "Background opacity (%)"
 msgstr "Deckkraft des Hintergrunds (%)"
 
-#: prefs.js:175
+#: prefs.js:177
 msgid "Opaque while a window touches the bar"
 msgstr "Deckend, solange ein Fenster die Leiste berührt"
 
-#: prefs.js:176
+#: prefs.js:178
 msgid "Icons"
 msgstr "Icons"
 
-#: prefs.js:177
+#: prefs.js:179
 msgid "Icon size"
 msgstr "Icon-Größe"
 
-#: prefs.js:178
+#: prefs.js:180
 msgid "Highlight the active app"
 msgstr "Aktive App hinterlegen"
 
-#: prefs.js:179
+#: prefs.js:181
 msgid "Tint app icons"
 msgstr "App-Icons tönen"
 
-#: prefs.js:179
+#: prefs.js:181
 msgid "Icon color"
 msgstr "Icon-Farbe"
 
-#: prefs.js:181
-msgid "Behavior"
-msgstr "Verhalten"
-
-#: prefs.js:182
-msgid "Clicks and scrolling"
-msgstr "Klicken und Scrollen"
-
 #: prefs.js:183
-msgid "Minimize all its windows"
-msgstr "Alle Fenster minimieren"
+msgid "Contents"
+msgstr "Inhalte"
 
 #: prefs.js:184
-msgid "Click on an app"
-msgstr "Klick auf eine App"
-
-#: prefs.js:184
-msgid "Previews if it has several windows"
-msgstr "Vorschau bei mehreren Fenstern"
-
-#: prefs.js:185
-msgid "Minimize or switch windows"
-msgstr "Minimieren oder Fenster wechseln"
-
-#: prefs.js:185
-msgid "Only bring to the front"
-msgstr "Nur nach vorne holen"
-
-#: prefs.js:186
-msgid "Middle click"
-msgstr "Mittelklick"
-
-#: prefs.js:186
-msgid "New window"
-msgstr "Neues Fenster"
-
-#: prefs.js:187
-msgid "Close the app"
-msgstr "App schließen"
-
-#: prefs.js:187
-msgid "Nothing"
-msgstr "Nichts"
-
-#: prefs.js:188
-msgid "Scroll over an icon to switch its windows"
-msgstr "Mausrad auf einem Icon wechselt zwischen dessen Fenstern"
-
-#: prefs.js:189
-msgid "Scroll on a free spot to switch workspaces"
-msgstr "Mausrad auf freier Stelle wechselt die Arbeitsfläche"
-
-#: prefs.js:190
-msgid "Drag to rearrange, pin and unpin apps"
-msgstr "Apps per Ziehen anordnen, anheften und lösen"
-
-#: prefs.js:191
-msgid "Names and previews"
-msgstr "Namen und Vorschauen"
-
-#: prefs.js:192
-msgid "Show app names on hover"
-msgstr "App-Namen beim Überfahren zeigen"
-
-#: prefs.js:193
-msgid "Show window previews on hover"
-msgstr "Fenstervorschau beim Überfahren zeigen"
-
-#: prefs.js:193
-msgid "Show only that window while on its preview"
-msgstr "Nur dieses Fenster zeigen, solange die Maus auf seiner Vorschau liegt"
-
-#: prefs.js:194
-msgid "Badges and media"
-msgstr "Badges und Medien"
-
-#: prefs.js:195
-msgid "Badges and progress on app icons"
-msgstr "Zähler und Fortschritt auf App-Icons"
-
-#: prefs.js:196
-msgid "Count notifications of apps without their own badge"
-msgstr "Benachrichtigungen von Apps ohne eigenes Badge zählen"
-
-#: prefs.js:197
-msgid "Badges pop up"
-msgstr "Badges springen auf"
-
-#: prefs.js:198
-msgid "Media controls in the right click menu"
-msgstr "Mediensteuerung im Rechtsklickmenü"
-
-#: prefs.js:199
-msgid "Recent files in the right click menu"
-msgstr "Zuletzt geöffnete Dateien im Rechtsklickmenü"
-
-#: prefs.js:200
 msgid "Places"
 msgstr "Orte"
 
-#: prefs.js:202
+#: prefs.js:186
 msgid "Removable drives (USB sticks, SD cards)"
 msgstr "Wechseldatenträger (USB-Sticks, SD-Karten)"
 
-#: prefs.js:202
+#: prefs.js:186
 msgid "Internal drives too"
 msgstr "Auch interne Laufwerke"
 
-#: prefs.js:204
+#: prefs.js:188
+msgid "Status"
+msgstr "Status"
+
+#: prefs.js:189
 msgid "System load"
 msgstr "Systemlast"
 
-#: prefs.js:205
+#: prefs.js:190
+msgid "Weather next to the clock"
+msgstr "Wetter neben der Uhr"
+
+#: prefs.js:191
+msgid "The place you type in and your IP address go to Open-Meteo"
+msgstr "Der eingegebene Ort und deine IP-Adresse gehen an Open-Meteo"
+
+#: prefs.js:192
+msgid "Place, the weather comes from Open-Meteo"
+msgstr "Ort, das Wetter kommt von Open-Meteo"
+
+#: prefs.js:196
+msgid "Unit"
+msgstr "Einheit"
+
+#: prefs.js:196
+msgid "Celsius, km/h"
+msgstr "Celsius, km/h"
+
+#: prefs.js:196
+msgid "Fahrenheit, mph"
+msgstr "Fahrenheit, mph"
+
+#: prefs.js:197
 msgid "Tray"
 msgstr "Tray"
 
-#: prefs.js:205
+#: prefs.js:198
 msgid "Collect tray icons behind an arrow"
 msgstr "Tray-Symbole hinter einem Pfeil sammeln"
 
-#: prefs.js:216
+#: prefs.js:209
 msgid "Shown in the bar"
 msgstr "In der Leiste zeigen"
 
-#: prefs.js:223
+#: prefs.js:216
 msgid "Tray icons show up here once their apps ran with this on"
 msgstr ""
 "Tray-Symbole erscheinen hier, sobald ihre Apps bei eingeschalteter Option "
-"liefenTray-Symbole erscheinen hier, sobald ihre Apps bei eingeschalteter "
-"Option liefen"
+"liefen"
+
+#: prefs.js:221
+msgid "Pill behind the tray icons"
+msgstr "Pille hinter den Tray-Symbolen"
+
+#: prefs.js:223
+msgid "Behavior"
+msgstr "Verhalten"
+
+#: prefs.js:224
+msgid "Clicks and scrolling"
+msgstr "Klicken und Scrollen"
+
+#: prefs.js:225
+msgid "Minimize all its windows"
+msgstr "Alle Fenster minimieren"
+
+#: prefs.js:226
+msgid "Click on an app"
+msgstr "Klick auf eine App"
+
+#: prefs.js:226
+msgid "Previews if it has several windows"
+msgstr "Vorschau bei mehreren Fenstern"
+
+#: prefs.js:227
+msgid "Minimize or switch windows"
+msgstr "Minimieren oder Fenster wechseln"
+
+#: prefs.js:227
+msgid "Only bring to the front"
+msgstr "Nur nach vorne holen"
+
+#: prefs.js:228
+msgid "Middle click"
+msgstr "Mittelklick"
+
+#: prefs.js:228
+msgid "New window"
+msgstr "Neues Fenster"
 
 #: prefs.js:229
+msgid "Close the app"
+msgstr "App schließen"
+
+#: prefs.js:229
+msgid "Nothing"
+msgstr "Nichts"
+
+#: prefs.js:230
+msgid "Scroll over an icon to switch its windows"
+msgstr "Mausrad auf einem Icon wechselt zwischen dessen Fenstern"
+
+#: prefs.js:231
+msgid "Scroll on a free spot to switch workspaces"
+msgstr "Mausrad auf freier Stelle wechselt die Arbeitsfläche"
+
+#: prefs.js:232
+msgid "Drag to rearrange, pin and unpin apps"
+msgstr "Apps per Ziehen anordnen, anheften und lösen"
+
+#: prefs.js:233
+msgid "Names and previews"
+msgstr "Namen und Vorschauen"
+
+#: prefs.js:234
+msgid "Show app names on hover"
+msgstr "App-Namen beim Überfahren zeigen"
+
+#: prefs.js:235
+msgid "Show window previews on hover"
+msgstr "Fenstervorschau beim Überfahren zeigen"
+
+#: prefs.js:236
+msgid "Show only that window while on its preview"
+msgstr "Nur dieses Fenster zeigen, solange die Maus auf seiner Vorschau liegt"
+
+#: prefs.js:238
+msgid "Badges and media"
+msgstr "Badges und Medien"
+
+#: prefs.js:239
+msgid "Badges and progress on app icons"
+msgstr "Zähler und Fortschritt auf App-Icons"
+
+#: prefs.js:240
+msgid "Count notifications of apps without their own badge"
+msgstr "Benachrichtigungen von Apps ohne eigenes Badge zählen"
+
+#: prefs.js:241
+msgid "Badges pop up"
+msgstr "Badges springen auf"
+
+#: prefs.js:242
+msgid "Media controls in the right click menu"
+msgstr "Mediensteuerung im Rechtsklickmenü"
+
+#: prefs.js:243
+msgid "Recent files in the right click menu"
+msgstr "Zuletzt geöffnete Dateien im Rechtsklickmenü"
+
+#: prefs.js:244
 msgid "Animation"
 msgstr "Animation"
 
-#: prefs.js:230
+#: prefs.js:245
 msgid "Hover"
 msgstr "Überfahren"
 
-#: prefs.js:231
+#: prefs.js:246
 msgid "Hover animation"
 msgstr "Animation beim Überfahren"
 
-#: prefs.js:232
+#: prefs.js:247
 msgid "Magnify"
 msgstr "Vergrößern"
 
-#: prefs.js:232
+#: prefs.js:247
 msgid "Ripple"
 msgstr "Welle"
 
-#: prefs.js:232
+#: prefs.js:247
 msgid "Lift"
 msgstr "Anheben"
 
-#: prefs.js:232
+#: prefs.js:247
 msgid "Lift and grow"
 msgstr "Anheben und vergrößern"
 
-#: prefs.js:233
+#: prefs.js:248
 msgid "None"
 msgstr "Keine"
 
-#: prefs.js:234
+#: prefs.js:249
 msgid "Magnification"
 msgstr "Vergrößerung"
 
-#: prefs.js:236
+#: prefs.js:251
 msgid "Icon effects"
 msgstr "Icon-Effekte"
 
-#: prefs.js:237
+#: prefs.js:252
 msgid "Apps pop in and out"
 msgstr "Apps springen herein und schrumpfen weg"
 
-#: prefs.js:238
+#: prefs.js:253
 msgid "Bounce while an app starts"
 msgstr "Hüpfen, während eine App startet"
 
-#: prefs.js:239
+#: prefs.js:254
 msgid "Wiggle when an app asks for attention"
 msgstr "Wackeln, wenn eine App Aufmerksamkeit anfordert"
 
-#: prefs.js:240
+#: prefs.js:255
 msgid "Squash on click"
 msgstr "Beim Klick stauchen"
 
-#: prefs.js:241
+#: prefs.js:256
 msgid "A little cloud when an app is dragged off"
 msgstr "Wölkchen, wenn eine App abgezogen wird"
 
-#: prefs.js:242
+#: prefs.js:257
 msgid "Window dots glide"
 msgstr "Fensterpunkte gleiten"
 
-#: prefs.js:243
+#: prefs.js:258
 msgid "Rise in a wave after login and unlock"
 msgstr "Nach Anmelden und Entsperren als Welle aufsteigen"
 
-#: prefs.js:244
+#: prefs.js:259
 msgid "Bar and windows"
 msgstr "Leiste und Fenster"
 
-#: prefs.js:245
-msgid "Bar springs back in after hiding"
-msgstr "Leiste federt beim Wiedereinblenden"
-
-#: prefs.js:246
+#: prefs.js:260
 msgid "Windows minimize into their icon"
 msgstr "Fenster ins Icon minimieren"
 
-#: prefs.js:247
+#: prefs.js:261
 msgid "Warp start for the ArcMenu button"
 msgstr "Warp-Start für den ArcMenu-Knopf"
 
-#: prefs.js:249
+#: prefs.js:263
 msgid "About"
 msgstr "Info"
 
-#: prefs.js:252
+#: prefs.js:266
 msgid "Version"
 msgstr "Version"
 
-#: prefs.js:253
+#: prefs.js:267
 msgid "A dock for GNOME, made in my spare time."
 msgstr "Ein Dock für GNOME, gebaut in meiner Freizeit."
 
+#: prefs.js:270 update.js:314
+msgid ""
+"Free software, provided as is and without warranty, as far as the law "
+"allows. You install it at your own risk."
+msgstr ""
+"Freie Software, bereitgestellt wie sie ist und ohne Gewährleistung, soweit "
+"gesetzlich zulässig. Installation auf eigenes Risiko."
+
 #: prefs.js:271
+msgid "Updates"
+msgstr "Aktualisierungen"
+
+#: prefs.js:272
+msgid "New versions"
+msgstr "Neue Versionen"
+
+#: prefs.js:273
+msgid "Do not look"
+msgstr "Nicht nachsehen"
+
+#: prefs.js:273
+msgid "Tell me"
+msgstr "Bescheid geben"
+
+#: prefs.js:273
+msgid "Install automatically"
+msgstr "Automatisch installieren"
+
+#: prefs.js:274
+msgid "Asks GitHub once a day, GitHub sees your IP address"
+msgstr ""
+"Fragt einmal am Tag bei GitHub nach, GitHub sieht dabei deine IP-Adresse"
+
+#: prefs.js:275
+msgid "Installs three days after the release"
+msgstr "Installiert drei Tage nach der Veröffentlichung"
+
+#: prefs.js:279
+msgid "Check for updates"
+msgstr "Nach Updates suchen"
+
+#: prefs.js:299
 msgid "Buy me a coffee"
 msgstr "Spendier mir einen Kaffee"
 
-#: prefs.js:271
+#: prefs.js:299
 msgid "If you like Silver Dock. Totally optional, nothing gets unlocked."
 msgstr ""
 "Wenn dir Silver Dock gefällt. Ganz freiwillig, freigeschaltet wird dadurch "
 "nichts."
 
-#: prefs.js:273
+#: prefs.js:301
 msgid "Source code"
 msgstr "Quellcode"
 
-#: prefs.js:273
+#: prefs.js:301
 msgid "All of it is on GitHub"
 msgstr "Alles liegt auf GitHub"
 
-#: prefs.js:274
+#: prefs.js:302
 msgid "Found a bug?"
 msgstr "Einen Fehler gefunden?"
 
-#: prefs.js:274
+#: prefs.js:302
 msgid "Tell me on GitHub, with the line below"
 msgstr "Schreib's mir auf GitHub, am besten mit der Zeile darunter"
 
-#: prefs.js:278
+#: prefs.js:304
+msgid "No warranty"
+msgstr "Keine Gewährleistung"
+
+#: prefs.js:307
 msgid "Click to copy"
 msgstr "Zum Kopieren klicken"
 
-#: prefs.js:282
+#: prefs.js:311
 msgid "Copied"
 msgstr "Kopiert"
+
+#: previews.js:241 update.js:303
+msgid "Close"
+msgstr "Schließen"
 
 #: tray.js:22
 msgid "Show hidden icons"
 msgstr "Ausgeblendete Symbole anzeigen"
 
-#: weather.js:142
+#: update.js:75 update.js:322
+#, javascript-format
+msgid "Silver Dock %s is installed"
+msgstr "Silver Dock %s ist installiert"
+
+#: update.js:76
+msgid "It starts with your next login."
+msgstr "Es startet mit der nächsten Anmeldung."
+
+#: update.js:76 update.js:324
+msgid "Log Out"
+msgstr "Abmelden"
+
+#: update.js:78 update.js:313
+#, javascript-format
+msgid "Silver Dock %s is available"
+msgstr "Silver Dock %s ist verfügbar"
+
+#: update.js:78
+msgid "Click to see what is new."
+msgstr "Klicken, um die Neuerungen zu sehen."
+
+#: update.js:79 update.js:315
+msgid "Update"
+msgstr "Aktualisieren"
+
+#: update.js:80
+msgid "Skip this version"
+msgstr "Version überspringen"
+
+#: update.js:302
+#, javascript-format
+msgid "You have version %s."
+msgstr "Du hast Version %s."
+
+#: update.js:304
+msgid "Later"
+msgstr "Später"
+
+#: update.js:305
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: update.js:311
+msgid "Looking for updates"
+msgstr "Suche nach Updates"
+
+#: update.js:317 update.js:319
+#, javascript-format
+msgid "Updating to %s"
+msgstr "Aktualisiere auf %s"
+
+#: update.js:317
+msgid "Downloading"
+msgstr "Wird heruntergeladen"
+
+#: update.js:319
+msgid "Installing"
+msgstr "Wird installiert"
+
+#: update.js:320
+msgid "Hide"
+msgstr "Ausblenden"
+
+#: update.js:323
+msgid "It starts with your next login. Save your work before you log out."
+msgstr ""
+"Es startet mit der nächsten Anmeldung. Speichere deine Arbeit, bevor du dich "
+"abmeldest."
+
+#: update.js:326
+#, javascript-format
+msgid "Silver Dock %s does not fit"
+msgstr "Silver Dock %s passt nicht"
+
+#: update.js:327
+#, javascript-format
+msgid "It does not support GNOME %s. Your version stays."
+msgstr "Es unterstützt GNOME %s nicht. Deine Version bleibt."
+
+#: update.js:329
+msgid "No updates from here"
+msgstr "Kein Update von hier"
+
+#: update.js:329
+msgid ""
+"This Silver Dock comes from a package, an administrator or a source folder, "
+"update it there."
+msgstr ""
+"Dieses Silver Dock stammt aus einem Paket, vom Administrator oder aus einem "
+"Quellordner, aktualisiere es dort."
+
+#: update.js:332
+msgid "The update did not work"
+msgstr "Das Update hat nicht geklappt"
+
+#: update.js:333
+msgid "Try again, or install the ZIP by hand."
+msgstr "Versuch es noch einmal oder installiere das ZIP von Hand."
+
+#: update.js:334
+msgid "Nothing was changed. Check your connection and try again."
+msgstr ""
+"Es wurde nichts geändert. Prüfe die Verbindung und versuch es noch einmal."
+
+#: update.js:335
+msgid "Try Again"
+msgstr "Erneut versuchen"
+
+#: update.js:338
+msgid "Silver Dock is up to date"
+msgstr "Silver Dock ist aktuell"
+
+#: weather.js:146
 msgid "Weather"
 msgstr "Wetter"
 
-#: weather.js:172
+#: weather.js:188
 #, javascript-format
 msgid "Feels like %s"
 msgstr "Gefühlt %s"
 
-#: weather.js:173
+#: weather.js:189
 #, javascript-format
 msgid "Wind %s"
 msgstr "Wind %s"
 
-#: weather.js:174
+#: weather.js:190
 #, javascript-format
 msgid "Humidity %s"
 msgstr "Luftfeuchte %s"
 
-#: weather.js:188
+#: weather.js:204
 msgid "Today"
 msgstr "Heute"

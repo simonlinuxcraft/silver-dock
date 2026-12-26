@@ -1394,13 +1394,14 @@ export class Dock {
             Boolean(global.display.sort_windows_by_stacking(windows).at(-1)?.is_fullscreen());
         const grab = global.stage.get_grab_actor();
         // GNOME places a menu only on a mapped source, ArcMenu's hotkey would open it where it last was.
-        const menu = Boolean(this._grabSource());
+        const tray = Boolean(this._ext.tray?.openIn(this._bar));
+        const menu = tray || Boolean(this._grabSource());
         // A menu of the bar closed by a click on the bar: the bar stays, like a menu, for the volume and the like.
         // Only with no grab above, dropping one below a menu takes the menu's key focus and closes it.
         const pointed = () => this._bar.contains(global.stage.get_actor_at_pos(
             Clutter.PickMode.REACTIVE, ...global.get_pointer().slice(0, 2)));
         if (!grab || grab === this._bar) {
-            if (!top || (this._menuShown && !pointed()))
+            if (!top || tray || (this._menuShown && !pointed()))
                 this._release();
             else if (this._menuShown && !this._hold)
                 this._hold = Main.pushModal(this._bar, {actionMode: Shell.ActionMode.NORMAL});
@@ -1978,7 +1979,7 @@ export class Dock {
         // With a barrier up, the pointer on the 1 px strip needs to push first.
         const hover = this._bar.hover && !(this._hidden && this._barrier);
         return this._settings.get_boolean('autohide') && !hover && !this._dragging && !this._menuOpen() &&
-            !this._ext.tray?.open && !this._ownsPreviews() && !this._revealTimer && !(focus && this._bar.contains(focus)) &&
+            !this._ext.tray?.openIn(this._bar) && !this._ownsPreviews() && !this._revealTimer && !(focus && this._bar.contains(focus)) &&
             !Main.overview.visible && this._windowsOverlap();
     }
 

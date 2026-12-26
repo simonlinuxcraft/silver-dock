@@ -56,6 +56,10 @@ export class TrayOverflow {
         this._sort();
     }
 
+    openIn(bar) {
+        return this.open && bar.contains(this._arrow);
+    }
+
     _sort() {
         // Moving icons fires child-added again.
         if (this._sorting)
@@ -71,7 +75,7 @@ export class TrayOverflow {
                 if (hide && parent !== this._flyout) {
                     parent?.remove_child(container);
                     this._flyout.add_child(container);
-                    menu?.connectObject('open-state-changed', (m, open) => open || this._close(), this);
+                    menu?.connectObject('open-state-changed', (m, open) => open || this._close(), container);
                 } else if (!hide && parent === this._flyout) {
                     this._unhide(container, menu);
                 }
@@ -98,7 +102,7 @@ export class TrayOverflow {
     }
 
     _unhide(container, menu) {
-        menu?.disconnectObject(this);
+        menu?.disconnectObject(container);
         this._flyout.remove_child(container);
         // Where AppIndicator puts its icons: behind GNOME's first indicator, the arrow counted.
         this._box.insert_child_at_index(container, 2);
@@ -151,13 +155,30 @@ export class TrayOverflow {
         if (type !== Clutter.EventType.BUTTON_PRESS && type !== Clutter.EventType.TOUCH_BEGIN)
             return Clutter.EVENT_PROPAGATE;
         const target = global.stage.get_event_actor(event);
-        const inside = this._flyout.contains(target) || this._arrow.contains(target);
-        if (!inside && !trayIcons().some(icon => icon.menu?.isOpen && icon.container.get_parent() === this._flyout))
+        const menu = () => trayIcons().some(icon => icon.menu?.isOpen && icon.container.get_parent() === this._flyout);
+        this._unwait();
+        if (this._flyout.contains(target)) {
+            // AppIndicator waits out a double click before its menu. None by then: the click went to the app.
+            this._wait = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Clutter.Settings.get_default().double_click_time + 100, () => {
+                this._wait = 0;
+                if (!menu())
+                    this._close();
+                return GLib.SOURCE_REMOVE;
+            });
+        } else if (!this._arrow.contains(target) && !menu()) {
             this._close();
+        }
         return Clutter.EVENT_PROPAGATE;
     }
 
+    _unwait() {
+        if (this._wait)
+            GLib.source_remove(this._wait);
+        this._wait = 0;
+    }
+
     _close() {
+        this._unwait();
         this._point(false);
         if (!this.open)
             return;
@@ -176,6 +197,7 @@ export class TrayOverflow {
     }
 
     destroy() {
+        this._unwait();
         this.open = false;
         global.stage.disconnectObject(this);
         this._box.disconnectObject(this);
@@ -189,6 +211,8 @@ export class TrayOverflow {
         }
         this._arrow.destroy();
         for (const actor of [this._flyout, this._sheet]) {
+            if (actor.get_stage())
+                actor.get_allocation_box();
             Main.layoutManager.removeChrome(actor);
             actor.destroy();
         }

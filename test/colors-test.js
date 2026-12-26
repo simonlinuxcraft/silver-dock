@@ -2,7 +2,7 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
 import GLib from 'gi://GLib';
 
-import {averageColor, definedColor, luma, mix, parseColor, wallpaperColor} from '../colors.js';
+import {COLORS, averageColor, definedColor, dockColors, luma, mix, parseColor, wallpaperColor} from '../colors.js';
 
 const check = (ok, msg) => {
     if (!ok)
@@ -59,5 +59,11 @@ await Promise.race([loaded, timeout]);
 check(wallpaperColor(settings({'picture-uri': uri, 'picture-options': 'zoom'}), true, () => {}) === '64, 160, 224',
     'the image mean, dark falls back to the light picture');
 GLib.unlink(path);
+
+const dock = values => dockColors({get_string: key => values[key] ?? ''}, values.night ?? true, () => null);
+check(dock({colors: 'dock'}) === COLORS && dock({colors: 'wallpaper'}) === COLORS, 'the dock colors are the fallback');
+check(dock({colors: 'dock', night: false}).light, 'the light scheme is light');
+const red = dock({colors: 'custom', color: '#ec0101'});
+check(red.bg === '236, 1, 1' && !red.light && red.fg === '247, 153, 153', 'own color with a lighter border');
 
 print('colors ok');

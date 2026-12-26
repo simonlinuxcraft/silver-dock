@@ -38,7 +38,7 @@ holds the top bar's menu, clock, tray and system menu.
 - Over a fullscreen window the bar stays out of the way. The ArcMenu key brings it along, after a click on the bar it stays for the volume and the other menus until Escape or a click back into the window
 - Separators, a soft shadow, autohide, opaque while a window touches the bar. A hidden bar comes back when the pointer pushes against the edge or an app asks for attention
 
-Every extra can be switched off in the preferences.
+Every extra can be switched off in the preferences, their window takes the dock's colors.
 
 ## Install
 
@@ -57,7 +57,7 @@ Switch other docks off (ubuntu-dock, dash-to-dock, dash-to-panel).
 after `version-name` in `metadata.json`, and install it as above:
 
 ```
-gnome-extensions pack --force --podir=po --extra-source=LICENSE $(ls *.js | grep -vE '^(extension|prefs)\.js$' | sed 's/^/--extra-source=/') .
+gnome-extensions pack --force --podir=po --extra-source=LICENSE --extra-source=prefs.css $(ls *.js | grep -vE '^(extension|prefs)\.js$' | sed 's/^/--extra-source=/') .
 mv silver-dock@simonlinuxcraft.github.io.shell-extension.zip silverdock-v$(sed -n 's/.*"version-name": "\(.*\)".*/\1/p' metadata.json).zip
 ```
 

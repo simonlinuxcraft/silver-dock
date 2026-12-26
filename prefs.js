@@ -8,11 +8,15 @@ import Soup from 'gi://Soup?version=3.0';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import * as Config from 'resource:///org/gnome/Shell/Extensions/js/misc/config.js';
 
+import {dressWindow} from './prefslook.js';
+
 export default class SilverDockPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         // The module gettext finds the extension by its file path, which fails in the tests.
         const _ = text => this.gettext(text);
         const settings = this.getSettings();
+
+        dressWindow(window, settings, this.path);
 
         const page = (title, iconName) => {
             const p = new Adw.PreferencesPage({title, icon_name: iconName});
@@ -32,7 +36,11 @@ export default class SilverDockPrefs extends ExtensionPreferences {
             put(g, row);
             return row;
         };
-        const put = (g, row) => (g instanceof Adw.ExpanderRow ? g.add_row(row) : g.add(row));
+        const put = (g, row) => {
+            if (!(row instanceof Adw.ComboRow))
+                row.add_suffix(new Gtk.Image({pixel_size: 16, margin_start: 3}));
+            return g instanceof Adw.ExpanderRow ? g.add_row(row) : g.add(row);
+        };
         const toggle = (g, key, title) => {
             const row = new Adw.SwitchRow({title});
             settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
@@ -64,8 +72,13 @@ export default class SilverDockPrefs extends ExtensionPreferences {
             return row;
         };
         const showIf = (row, test, ...keys) => {
+            const fade = new Adw.TimedAnimation({widget: row, value_from: 0, value_to: 1, duration: 200,
+                target: Adw.PropertyAnimationTarget.new(row, 'opacity')});
             const update = () => {
+                const shown = row.visible;
                 row.visible = test();
+                if (row.visible && !shown)
+                    fade.play();
             };
             update();
             keys.forEach(key => settings.connect(`changed::${key}`, update));
@@ -214,7 +227,7 @@ export default class SilverDockPrefs extends ExtensionPreferences {
                 });
                 return row;
             }) : [new Adw.ActionRow({title: _('Tray icons show up here once their apps ran with this on')})];
-            pins.forEach(row => tray.add_row(row));
+            pins.forEach(row => put(tray, row));
         };
         fillTray();
         settings.connect('changed::tray-known', fillTray);

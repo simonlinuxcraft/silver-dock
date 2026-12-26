@@ -1,0 +1,69 @@
+.silver-dock-prefs {
+    --window-fg-color: @dock_text;
+    --view-fg-color: @dock_text;
+    --headerbar-fg-color: @dock_text;
+    --card-fg-color: @dock_text;
+    --popover-fg-color: @dock_text;
+    --dialog-fg-color: @dock_text;
+    --dialog-bg-color: @dock_bg;
+    --popover-bg-color: @dock_bg;
+    --accent-color: @dock_fg;
+    --accent-bg-color: @dock_fg;
+    --accent-fg-color: @dock_bg;
+    color: @dock_text;
+    transition: background-color 200ms ease-out;
+}
+
+.silver-dock-prefs headerbar,
+.silver-dock-prefs viewswitcherbar,
+.silver-dock-prefs viewswitcherbar > actionbar > revealer > box,
+.silver-dock-prefs .top-bar,
+.silver-dock-prefs .bottom-bar {
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+.silver-dock-prefs list.boxed-list {
+    background-color: alpha(@dock_fg, 0.1);
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.silver-dock-prefs list.boxed-list row,
+.silver-dock-prefs list.boxed-list list {
+    background-color: transparent;
+    border-color: alpha(@dock_fg, 0.25);
+}
+
+.silver-dock-prefs list.boxed-list row.activatable:hover {
+    background-color: alpha(@dock_text, 0.12);
+}
+
+.silver-dock-prefs viewswitcher button {
+    border-radius: 12px;
+    background-image: linear-gradient(@dock_text, @dock_text);
+    background-size: 0 3px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    transition: background-color 180ms ease-out, background-size 180ms ease-out;
+}
+
+.silver-dock-prefs viewswitcher button:checked {
+    background-color: alpha(@dock_text, 0.12);
+    background-size: 14px 3px;
+}
+
+.silver-dock-prefs popover > contents {
+    background-color: @dock_bg;
+    border: 1px solid alpha(@dock_fg, 0.3);
+    border-radius: 12px;
+}
+
+.silver-dock-prefs switch:checked {
+    background-color: @dock_fg;
+}
+
+.silver-dock-prefs switch:checked > slider {
+    background-color: @dock_bg;
+}

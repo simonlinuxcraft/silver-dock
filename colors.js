@@ -31,6 +31,24 @@ export function mix(base, color, share) {
     return base.split(',').map((c, i) => Math.round(Number(c) + (to[i] - c) * share)).join(', ');
 }
 
+// bg and fg as "r, g, b", the opacity setting adds the alpha
+export const COLORS = {bg: '28, 29, 33', fg: '235, 237, 242', border: '1px solid rgba(214, 218, 226, 0.3)'};
+// The design's other half: Silver Dock light
+const SILVER_LIGHT = '242, 243, 246';
+
+export function dockColors(settings, night, wallpaper) {
+    const mode = settings.get_string('colors');
+    const own = (mode === 'custom' && parseColor(settings.get_string('color'))) ||
+        (mode === 'wallpaper' && wallpaper()) ||
+        (mode === 'dock' && !night && SILVER_LIGHT);
+    if (!own)
+        return COLORS;
+    // Border and separators lighter, or darker on a light color, for contrast.
+    const light = luma(own) > 120;
+    const shade = mix(own, light ? '0, 0, 0' : '255, 255, 255', 0.6);
+    return {bg: own, fg: shade, border: `1px solid rgba(${shade}, 0.5)`, light};
+}
+
 export function averageColor(pixels, width, height, rowstride, channels) {
     const sum = [0, 0, 0];
     for (let y = 0; y < height; y++) {

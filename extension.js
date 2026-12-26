@@ -7,8 +7,8 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {gtkColors, wallpaperColor} from './colors.js';
-import {COLORS, Dock} from './dock.js';
+import {COLORS, gtkColors, wallpaperColor} from './colors.js';
+import {Dock} from './dock.js';
 import {LauncherEntries, NotificationCounts} from './launcher.js';
 import {MediaPlayers} from './media.js';
 import {TrashWatcher} from './places.js';

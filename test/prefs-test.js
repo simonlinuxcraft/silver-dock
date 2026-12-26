@@ -196,4 +196,15 @@ if (found)
 else
     print('place lookup skipped, no answer from Open-Meteo');
 
+const style = Adw.StyleManager.get_default();
+settings.set_string('colors', 'dock');
+settings.set_string('scheme', 'design');
+check(window.has_css_class('silver-dock-prefs') && style.dark, 'preferences not in the dock look');
+settings.set_string('scheme', 'light');
+check(!style.dark, 'preferences stay dark with a light dock');
+const stack = find(child => child instanceof Adw.ViewStack)[0];
+check(stack.visible_child.opacity === 1, 'page left faded out');
+window.emit('close-request');
+check(style.color_scheme === Adw.ColorScheme.DEFAULT, 'dark style kept after closing');
+
 print('prefs ok');

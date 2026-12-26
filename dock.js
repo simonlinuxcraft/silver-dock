@@ -15,7 +15,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {luma, mix, parseColor} from './colors.js';
+import {COLORS, dockColors, parseColor} from './colors.js';
 import {Color, HAS_ACCENT, setVertical, trustHover} from './compat.js';
 import {badgeOf, countText, progressOf} from './launcher.js';
 import {dropIndex, hover, rest, STYLES} from './layout.js';
@@ -73,10 +73,6 @@ const BOUNCE_MAX = 15000;
 const PUFFS = 7;
 
 const SIDES = {bottom: St.Side.BOTTOM, top: St.Side.TOP, left: St.Side.LEFT, right: St.Side.RIGHT};
-// bg and fg as "r, g, b", the opacity setting adds the alpha
-export const COLORS = {bg: '28, 29, 33', fg: '235, 237, 242', border: '1px solid rgba(214, 218, 226, 0.3)'};
-// The design's other half: Silver Dock light
-const SILVER_LIGHT = '242, 243, 246';
 
 // No ease for values already there: every ease keeps the compositor busy.
 function settle(actor, props, immediate, params) {
@@ -294,20 +290,12 @@ export class Dock {
         const themed = mode === 'theme';
         const scheme = this._settings.get_string('scheme');
         const night = scheme === 'system' ? this._ext.prefersDark() : scheme !== 'light';
-        const own = (mode === 'custom' && parseColor(this._settings.get_string('color'))) ||
-            (mode === 'wallpaper' && this._ext.wallpaperColor()) ||
-            (mode === 'dock' && !night && SILVER_LIGHT);
-        let colors = themed ? this._ext.themeColors() : COLORS;
-        let ink = false;
-        this._light = false;
+        const colors = themed ? this._ext.themeColors()
+            : dockColors(this._settings, night, () => this._ext.wallpaperColor());
+        this._light = Boolean(colors.light);
         this._themed = themed;
-        if (own) {
-            // Border and separators lighter, or darker on a light color, for contrast.
-            const light = this._light = luma(own) > 150;
-            const shade = mix(own, light ? '0, 0, 0' : '255, 255, 255', 0.6);
-            colors = {bg: own, fg: shade, border: `1px solid rgba(${shade}, 0.5)`};
-            ink = light && this._settings.get_int('opacity') >= 50;
-        }
+        const ink = this._light && this._settings.get_int('opacity') >= 50;
+        this.colors = colors;
         const tint = this._settings.get_boolean('tint-icons') && parseColor(this._settings.get_string('icon-color'));
         const [red, green, blue] = tint ? tint.split(',').map(Number) : [];
         this._tint = tint ? new Color({red, green, blue, alpha: 255}) : null;

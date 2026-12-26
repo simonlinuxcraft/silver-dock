@@ -171,7 +171,7 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         const hasSurface = () => hasBar() || !topBarInDock() && settings.get_boolean('style-top-bar');
         const surfaceKeys = ['design', 'position', 'keep-top-bar', 'style-top-bar'];
         showIf(spin(bar, 'radius', _('Corner radius'), 0, 48, 1), hasSurface, ...surfaceKeys);
-        showIf(toggle(bar, 'shadow', _('Shadow')), hasSurface, ...surfaceKeys);
+        showIf(toggle(bar, 'shadow', _('Shadow')), () => is('design', 'clear') || hasSurface(), ...surfaceKeys);
         toggle(bar, 'separators', _('Separators'));
         const blur = fold(bar, 'blur', _('Blur the wallpaper behind the bar'));
         spin(blur, 'blur-radius', _('Strength'), 5, 100, 5);

@@ -119,15 +119,16 @@ check(!rows['Separate islands for menu, apps and clock'].visible, 'islands row s
 rows['Design'].selected = 0;
 check(!rows['Separate islands for menu, apps and clock'].visible, 'islands row shown on the left');
 settings.set_string('position', 'bottom');
-const surface = ['Shadow', 'Corner radius', 'Background opacity (%)', 'Light or dark', 'Opaque while a window touches the bar'];
+const surface = ['Corner radius', 'Background opacity (%)', 'Light or dark', 'Opaque while a window touches the bar'];
 const blur = rows['Blur the wallpaper behind the bar'];
 check(blur.visible && surface.every(title => rows[title].visible), 'surface rows hidden with the silver design');
 rows['Design'].selected = 2;
 check(!blur.visible && !surface.some(title => rows[title].visible), 'surface rows shown with the transparent design');
+check(rows['Shadow'].visible, 'shadow row hidden with the transparent design');
 rows['Design'].selected = 1;
 settings.set_string('position', 'left');
 settings.set_boolean('style-top-bar', false);
-check(!blur.visible && !surface.some(title => rows[title].visible), 'surface rows shown for floating icons on the side');
+check(!blur.visible && !rows['Shadow'].visible && !surface.some(title => rows[title].visible), 'surface rows shown for floating icons on the side');
 rows['Design'].selected = 2;
 settings.set_string('position', 'left');
 settings.set_boolean('style-top-bar', true);

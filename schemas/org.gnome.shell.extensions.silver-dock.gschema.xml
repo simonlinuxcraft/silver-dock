@@ -28,7 +28,7 @@
     </key>
     <key name="shadow" type="b">
       <default>true</default>
-      <summary>A soft shadow under the bar, and under the top bar in the dock's look</summary>
+      <summary>A soft shadow under the bar, and under the top bar in the dock's look, or under the icons and texts of the transparent design</summary>
     </key>
     <key name="highlight-active" type="b">
       <default>true</default>

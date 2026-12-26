@@ -310,6 +310,7 @@ export class Dock {
         const shadow = this._settings.get_boolean('shadow');
         setClass(this._bg, 'silver-dock-shadow', shadow && !this._islands && !this._float);
         this._pieces.forEach(piece => setClass(piece, 'silver-dock-shadow', shadow));
+        setClass(this._bar, 'shade', shadow && this._clear);
         this._setBlur(this._settings.get_boolean('blur') && !this._clear);
 
         if (this._primary && this._ownTopBar && this._settings.get_boolean('style-top-bar')) {

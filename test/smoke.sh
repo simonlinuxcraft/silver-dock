@@ -174,7 +174,7 @@ switch Enable "$uuid"; expect ACTIVE
 set_key icon-size 48
 set_key zoom 1.0
 set_key margin 0
-for style in ripple lift rise none magnify; do set_key animation "$style"; done
+for style in ripple lift rise none magnify; do set_key animation "$style"; sleep 0.3; done
 set_key bounce false
 # A moment for both docks to be placed, or the next writes run before a frame.
 set_key all-monitors true
@@ -182,12 +182,16 @@ sleep 1
 for key in pop squash glide intro badge-pop springy minimize-to-icon lift-buttons warp; do set_key "$key" false; done
 set_key separators false
 set_key islands true
+sleep 0.3
 set_key shadow false
 set_key notification-badges false
 set_key poof false
 set_key blur-radius 80
 set_key highlight-active false
 set_key design float
+sleep 0.3
+set_key design clear
+sleep 0.3
 set_key click-action minimize
 set_key middle-click none
 set_key scroll-workspaces false
@@ -211,7 +215,9 @@ set_key dynamic-opacity true
 set_key attention false
 set_key tooltips false
 set_key position top
+sleep 0.3
 set_key position left
+sleep 0.3
 set_key blur false
 set_key badges false
 set_key trash false
@@ -245,7 +251,7 @@ if [[ $x11 ]]; then
     noise+="|Can't update stage views actor unnamed \[Meta(Window|Surface)ActorX11\]"
 fi
 if grep -n -B2 -A8 "$uuid" "$work/shell.log" | grep -iE 'error|warning|critical' | grep -vE "$noise" ||
-    grep -nE 'Clutter-|St-CRITICAL|GLSL' "$work/shell.log" | grep -vE "$noise"; then
+    grep -nE 'Clutter-|St-CRITICAL|GObject-CRITICAL|GLSL' "$work/shell.log" | grep -vE "$noise"; then
     echo "FAIL: errors from the extension"
     exit 1
 fi

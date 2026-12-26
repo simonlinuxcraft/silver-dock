@@ -248,6 +248,10 @@
     background-color: -st-accent-color;
 }
 
+.silver-dock-weather-place {
+    font-weight: bold;
+}
+
 .silver-dock-time {
     font-weight: bold;
 }
@@ -257,6 +261,7 @@
 }
 
 .silver-dock-weather-box {
+    padding: 0 6px;
     spacing: 4px;
 }
 

@@ -111,8 +111,13 @@ export class Weather {
     }
 }
 
+function undimmed(item) {
+    item.remove_style_pseudo_class('insensitive');
+    return item;
+}
+
 function forecastRow(columns) {
-    const item = new PopupMenu.PopupBaseMenuItem({reactive: false});
+    const item = undimmed(new PopupMenu.PopupBaseMenuItem({reactive: false}));
     const row = new St.BoxLayout({style_class: 'silver-dock-forecast', x_expand: true});
     for (const [top, icon, ...below] of columns) {
         const column = new St.BoxLayout({style_class: 'silver-dock-forecast-column', x_expand: true});
@@ -178,12 +183,12 @@ export class WeatherButton {
         if (!data)
             return;
         const {current, current_units: units, hourly, daily} = data;
-        this.menu.addMenuItem(new PopupMenu.PopupMenuItem(place, {reactive: false}));
-        this.menu.addMenuItem(new PopupMenu.PopupMenuItem([
+        this.menu.addMenuItem(undimmed(new PopupMenu.PopupMenuItem(place, {reactive: false, style_class: 'silver-dock-weather-place'})));
+        this.menu.addMenuItem(undimmed(new PopupMenu.PopupMenuItem([
             _('Feels like %s').format(degrees(current.apparent_temperature)),
             _('Wind %s').format(current.wind_speed_10m == null ? '-' : `${Math.round(current.wind_speed_10m)} ${units?.wind_speed_10m ?? ''}`),
             _('Humidity %s').format(current.relative_humidity_2m == null ? '-' : `${current.relative_humidity_2m} %`),
-        ].join('    '), {reactive: false}));
+        ].join('    '), {reactive: false})));
         if (hourly?.time) {
             this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
             this.menu.addMenuItem(forecastRow(HOURS.filter(i => i < hourly.time.length).map(i => [

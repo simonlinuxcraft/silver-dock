@@ -25,7 +25,7 @@ import {mediaSection} from './media.js';
 import {DOWNLOADS, SYSMON, TRASH, driveMounts, openPlace, placeActions, placeIcon, placeName} from './places.js';
 import {downloadsSection, recentSection} from './files.js';
 import {loadGraph, loadText} from './sysload.js';
-import {clockButton, clockLabel, panelBoxes, restorePanel, takePanel} from './takeover.js';
+import {clockButton, clockLabel, inTray, panelBoxes, restorePanel, takePanel} from './takeover.js';
 import {WeatherButton} from './weather.js';
 
 // Logical px, times the shell's scale factor on actors. CSS and icon sizes stay logical.
@@ -1072,7 +1072,7 @@ export class Dock {
         const {icon} = item;
         // Unmapped (fullscreen) or without animations an ease ends at once: the hops would recurse.
         // Hidden nobody sees it, an ease keeps the compositor busy.
-        const live = () => icon.mapped && !this._hidden && St.Settings.get().enable_animations;
+        const live = () => icon.mapped && !this._hidden && St.Settings.get().enable_animations && !inTray(item.app);
         if (!live() || icon.get_transition(this._across.replace('_', '-')))
             return;
         const until = GLib.get_monotonic_time() + BOUNCE_MAX * 1000;

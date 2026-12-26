@@ -68,6 +68,10 @@ export function trayIcons() {
     }).filter(Boolean);
 }
 
+export function inTray(app) {
+    return Object.values(Main.panel.statusArea).some(item => item?._indicator?._appInfo?.get_id?.() === app.get_id());
+}
+
 export function restorePanel(bar, boxes) {
     for (const box of boxes) {
         box.translation_x = box.translation_y = 0;

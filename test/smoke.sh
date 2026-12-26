@@ -156,7 +156,7 @@ fi
 
 switch Enable ubuntu-appindicators@ubuntu.com
 switch Enable "$uuid"; expect ACTIVE
-env "${client[@]}" python3 "$root/test/demo-apps.py" >"$work/demo.log" 2>&1 &
+env "${client[@]}" python3 "$root/test/demo-apps.py" ${show:+--no-window} >"$work/demo.log" 2>&1 &
 tray=$!
 for _ in $(seq 50); do [[ $(tray_items) == 3 ]] && break; sleep 0.2; done
 if [[ $(tray_items) != 3 ]]; then

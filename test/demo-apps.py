@@ -17,9 +17,11 @@ for n, icon in enumerate(['network-vpn', 'input-mouse', 'software-update-availab
     ind.set_menu(menu)
     keep.append(ind)
 
-win = Gtk.Window(title='Silver Dock test window')
-win.maximize()
-win.show_all()
+window = '--no-window' not in sys.argv
+if window:
+    win = Gtk.Window(title='Silver Dock test window')
+    win.maximize()
+    win.show_all()
 
 # Asking for the focus back without an activation token makes the shell flag attention.
 OTHER = ("import gi; gi.require_version('Gtk', '3.0'); from gi.repository import GLib, Gtk; "
@@ -34,7 +36,8 @@ def ask_attention():
     return False
 
 
-GLib.timeout_add(1000, ask_attention)
+if window:
+    GLib.timeout_add(1000, ask_attention)
 
 # Repeated, a dock only hears updates sent while it is enabled.
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)

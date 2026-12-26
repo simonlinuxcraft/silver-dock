@@ -238,6 +238,7 @@ export default class SilverDock extends Extension {
         win.connectObject(
             'position-changed', moved,
             'size-changed', moved,
+            'workspace-changed', check,
             'notify::minimized', () => {
                 this._setIconGeometry(win);
                 check();

@@ -1389,7 +1389,8 @@ export class Dock {
     // Not trackFullscreen: it also counts a maximized window once the top bar sits in an autohiding dock.
     _updateFullscreen() {
         const windows = global.workspace_manager.get_active_workspace().list_windows()
-            .filter(win => win.get_monitor() === this.monitorIndex && win.showing_on_its_workspace());
+            .filter(win => win.get_monitor() === this.monitorIndex && win.showing_on_its_workspace() &&
+                (!win.is_skip_taskbar() || win.is_fullscreen()));
         const top = !Main.overview.visible &&
             Boolean(global.display.sort_windows_by_stacking(windows).at(-1)?.is_fullscreen());
         const grab = global.stage.get_grab_actor();
@@ -1513,8 +1514,9 @@ export class Dock {
         const wanted = this._settings.get_boolean('autohide') && this._settings.get_boolean('edge-pressure') &&
             !shared && !this._fullscreen &&
             global.backend.capabilities & Meta.BackendCapabilities.BARRIERS;
-        const [x1, y1] = this._xy(along, edge);
-        const [x2, y2] = this._xy(along + length, edge);
+        const [start, room] = this._vertical ? [m.y, m.height] : [m.x, m.width];
+        const [x1, y1] = this._xy(Math.max(along, start), edge);
+        const [x2, y2] = this._xy(Math.min(along + length, start + room), edge);
         const key = wanted ? `${x1} ${y1} ${x2} ${y2} ${this._position}` : null;
         if (key === this._barrierKey)
             return;
@@ -2014,7 +2016,7 @@ export class Dock {
                 this._previews.hide();
         }
         const spring = !hidden && this._settings.get_boolean('springy');
-        const params = spring
+        const params = !hidden && this._grabSource() ? {duration: 0} : spring
             ? {duration: SLIDE_TIME * 1.75, mode: Clutter.AnimationMode.EASE_OUT_BACK}
             : {duration: SLIDE_TIME, mode: Clutter.AnimationMode.EASE_OUT_QUAD};
         const out = -this._dir;

@@ -70,8 +70,8 @@ export class Weather {
         this._session.send_and_read_async(message, GLib.PRIORITY_LOW, this._cancellable, (session, result) => {
             try {
                 const bytes = session.send_and_read_finish(result);
-                if (message.get_status() !== Soup.Status.OK)
-                    throw new Error(`HTTP ${message.get_status()}`);
+                if (message.status_code !== Soup.Status.OK)
+                    throw new Error(`HTTP ${message.status_code}`);
                 const data = JSON.parse(new TextDecoder().decode(bytes.get_data()));
                 const {current} = data;
                 this.place = place;
@@ -82,7 +82,7 @@ export class Weather {
                     return;
                 // The last weather stays. Soon again, unless the request itself is wrong (429: too many).
                 console.log(`Silver Dock: no weather (${e.message})`);
-                const status = message.get_status();
+                const status = message.status_code;
                 if (status < 400 || status >= 500 || status === 429)
                     this._retry ||= GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 120, () => {
                         this._retry = 0;
@@ -181,8 +181,8 @@ export class WeatherButton {
         this.menu.addMenuItem(new PopupMenu.PopupMenuItem(place, {reactive: false}));
         this.menu.addMenuItem(new PopupMenu.PopupMenuItem([
             _('Feels like %s').format(degrees(current.apparent_temperature)),
-            _('Wind %s').format(`${Math.round(current.wind_speed_10m)} ${units.wind_speed_10m}`),
-            _('Humidity %s').format(`${current.relative_humidity_2m} %`),
+            _('Wind %s').format(current.wind_speed_10m == null ? '-' : `${Math.round(current.wind_speed_10m)} ${units?.wind_speed_10m ?? ''}`),
+            _('Humidity %s').format(current.relative_humidity_2m == null ? '-' : `${current.relative_humidity_2m} %`),
         ].join('    '), {reactive: false}));
         if (hourly?.time) {
             this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

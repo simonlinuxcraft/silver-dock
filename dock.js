@@ -67,6 +67,7 @@ const POOF_TIME = 400;
 // Launchers, Wine above all, close and reopen their window while starting.
 const STARTUP = 10000;
 const SETTLE = 3000;
+const MATCH_TIME = 1000;
 const BOUNCE_MAX = 15000;
 const PUFFS = 7;
 
@@ -145,6 +146,7 @@ export class Dock {
         this._restWidth = 0;
         this._centers = [];
         this._dropIndex = null;
+        this._dragItem = null;
         this._dragging = false;
         this._intro = intro;
         this._hovered = null;
@@ -238,6 +240,7 @@ export class Dock {
         this._hoverButton(null, true);
         this._useRocket(null);
         this._amount.remove_transition('value');
+        this._items.forEach(item => item.grow.remove_transition('value'));
 
         Main.ctrlAltTabManager.removeGroup(this._bar);
         // Off the stage before any child changes, or Clutter relayouts the destroyed bar.
@@ -266,7 +269,7 @@ export class Dock {
         this._amount.disconnectObject(this);
         Object.values(this._laters).forEach(id => id && global.compositor.get_laters().remove(id));
         this._laters = {};
-        ['_hideTimer', '_wiggleTimer', '_revealTimer', '_settleTimer'].forEach(name => this._stop(name));
+        ['_hideTimer', '_wiggleTimer', '_revealTimer', '_settleTimer', '_matchTimer'].forEach(name => this._stop(name));
         if (this._dragMonitor)
             DND.removeDragMonitor(this._dragMonitor);
         this._dragMonitor = null;
@@ -603,8 +606,9 @@ export class Dock {
         const last = this._items.length;
         const live = new Set(Shell.AppSystem.get_default().get_running());
         const settling = this._settling(live);
+        const unmatched = this._unmatched(live);
         const running = [...live, ...settling.map(item => item.app)]
-            .filter(app => !favIds.has(app.get_id()))
+            .filter(app => !favIds.has(app.get_id()) && !unmatched.has(app))
             .sort((a, b) => (pos.get(a) ?? last) - (pos.get(b) ?? last));
         const places = [
             ...this._settings.get_boolean('downloads') ? [DOWNLOADS] : [],
@@ -663,6 +667,7 @@ export class Dock {
             if (!twin)
                 continue;
             item.icon.set_scale(twin.icon.scale_x, twin.icon.scale_y);
+            item.grow.value = twin.grow.value;
             this._popIn(item, false);
             items.splice(i, 1);
             items.splice(items.indexOf(twin), 1, item);
@@ -719,14 +724,30 @@ export class Dock {
         return settling;
     }
 
-    _popIn({icon}, fromNothing = true) {
-        if (fromNothing)
+    _unmatched(live) {
+        const now = GLib.get_monotonic_time() / 1000;
+        const shown = new Set(this._items.map(item => item.app));
+        this._seenAt = new Map([...live].filter(app => app.is_window_backed())
+            .map(app => [app, this._seenAt?.get(app) ?? (this._fresh ? 0 : now)]));
+        const waiting = [...this._seenAt].filter(([app, at]) => !shown.has(app) && now - at < MATCH_TIME);
+        this._stop('_matchTimer');
+        if (waiting.length)
+            this._start('_matchTimer', Math.ceil(Math.min(...waiting.map(([, at]) => at + MATCH_TIME - now))) + 1, () => this.sync());
+        return new Set(waiting.map(([app]) => app));
+    }
+
+    _popIn({icon, grow}, fromNothing = true) {
+        if (fromNothing) {
             icon.set_scale(0, 0);
-        icon.ease({scale_x: 1, scale_y: 1, duration: POP_TIME, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+            grow.value = 0;
+        }
+        icon.ease({scale_x: 1, scale_y: 1, delay: POP_TIME * 0.4, duration: POP_TIME * 0.6, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+        grow.ease(1, {duration: POP_TIME, mode: Clutter.AnimationMode.EASE_IN_OUT_CUBIC});
     }
 
     _popOut(item) {
         item.button.reactive = false;
+        item.grow.ease(0, {duration: POP_TIME * 0.7, mode: Clutter.AnimationMode.EASE_IN_OUT_CUBIC});
         this._hideLabel(item);
         this._previews.forget(item.button);
         item.icon.ease({
@@ -834,12 +855,9 @@ export class Dock {
             born: this._fresh ? 0 : GLib.get_monotonic_time() / 1000};
         badge.set_pivot_point(0.5, 0.5);
         // room: share of its slot the icon takes, a popping icon pushes its neighbours aside.
-        const along = this._vertical ? 'scale_y' : 'scale_x';
-        icon.connect(`notify::${along.replace('_', '-')}`, () => {
-            const room = Math.min(1, icon[along]);
-            if (room === item.room)
-                return;
-            item.room = room;
+        item.grow = new St.Adjustment({actor: button, lower: 0, upper: 1, value: 1});
+        item.grow.connect('notify::value', () => {
+            item.room = item.grow.value;
             this._queue('room', () => {
                 this._layout();
                 // In the same frame, the bar's own notify comes a frame late.
@@ -896,6 +914,7 @@ export class Dock {
         this._hideLabel(item);
         this._previews.forget(item.button);
         item.menu?.destroy();
+        item.grow.remove_transition('value');
         [item.button, item.indicator, item.progress, item.badge].forEach(actor => actor.destroy());
     }
 
@@ -904,21 +923,38 @@ export class Dock {
         const s = this._scale;
         const n = this._items.length;
         const sepGap = Math.round(slot * 0.4);
-        const gaps = new Array(n + 1).fill(0);
+        let gaps = new Array(n + 1).fill(0);
         gaps[0] += EDGE * s;
         gaps[n] += EDGE * s;
+        const edges = [0, ...this._bounds, n];
+        const room = (a, b) => this._items.slice(a, b).reduce((sum, item) => sum + item.room, 0);
         this._rowSeps.forEach((sep, i) => {
-            if (sep.visible)
-                gaps[this._bounds[i]] += sepGap;
+            if (!sep.visible)
+                return;
+            const at = this._bounds[i];
+            const after = Math.min(...edges.filter(e => e > at));
+            gaps[at] += sepGap * Math.min(1, room(0, at), room(at, after));
         });
         this._items.forEach(({room}, i) => {
             gaps[i] -= (1 - room) * slot / 2;
             gaps[i + 1] -= (1 - room) * slot / 2;
         });
-        this._restNoDrop = rest(n, slot, gaps);
-        let {centers, width} = this._restNoDrop;
+        let {centers, width} = rest(n, slot, gaps);
+        const own = this._dragItem ? this._items.indexOf(this._dragItem) : -1;
+        const drop = gaps.slice();
+        if (own >= 0) {
+            drop[own] -= this._dragItem.room * slot / 2;
+            drop[own + 1] -= this._dragItem.room * slot / 2;
+            this._dragItem.button.opacity = this._dropIndex === null ? 80 : 0;
+            for (const actor of [this._dragItem.indicator, this._dragItem.badge, this._dragItem.progress])
+                actor.opacity = this._dropIndex === null ? 255 : 0;
+        }
+        this._restNoDrop = rest(n, slot, drop);
+        if (own >= 0)
+            this._restNoDrop.centers[own] += slot / 2;
         if (this._dropIndex !== null) {
-            gaps[this._dropIndex] += slot;
+            drop[this._dropIndex] += slot;
+            gaps = drop;
             ({centers, width} = rest(n, slot, gaps));
         }
         this._gaps = gaps;
@@ -927,7 +963,7 @@ export class Dock {
 
         const move = (actor, along, across) => {
             const [x, y] = this._xy(Math.round(along), Math.round(across));
-            if (animate) {
+            if (animate && actor !== this._dragItem?.button && actor !== this._dragItem?.indicator) {
                 actor.ease({x, y, duration: MOVE_TIME, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             } else {
                 actor.remove_transition('x');
@@ -943,10 +979,14 @@ export class Dock {
             const at = this._bounds[i];
             // A drop at the end of the favorites lands before the separator, so does its hole.
             const hole = this._dropIndex === at ? slot : 0;
-            if (at > 0 && at < n)
-                move(sep, centers[at] - slot / 2 - gaps[at] + hole + sepGap / 2, (this._edgeFirst ? outer : inner) + icon * 0.2);
+            if (at > 0 && at < n) {
+                const shown = at - 1 === own && this._dropIndex !== null ? 0 : this._items[at - 1].room;
+                const end = centers[at] - slot / 2 - gaps[at] - (1 - shown) * slot / 2;
+                move(sep, end + hole + sepGap / 2, (this._edgeFirst ? outer : inner) + icon * 0.2);
+            }
         });
         this._row.set_size(...this._xy(width, thick));
+        this._bar.queue_relayout();
         this._animate();
     }
 
@@ -1790,16 +1830,18 @@ export class Dock {
         const draggable = DND.makeDraggable(button);
         draggable.connect('drag-begin', () => {
             unpin = escaped = false;
-            button.opacity = 80;
+            this._dragItem = item;
+            this._layout(true);
             Main.overview.beginItemDrag(delegate);
         });
         // Escape never unpins, though GNOME cancels once more on the release after it.
         draggable.connect('drag-cancelled', () => {
+            this._setDropIndex(null);
             Main.overview.cancelledItemDrag(delegate);
             const type = Clutter.get_current_event()?.type();
             escaped ||= type === Clutter.EventType.KEY_PRESS;
             const released = type === Clutter.EventType.BUTTON_RELEASE || type === Clutter.EventType.TOUCH_END;
-            unpin = !escaped && released && this._farFromBar() &&
+            unpin = !this._stopped && !escaped && released && this._farFromBar() &&
                 AppFavorites.getAppFavorites().isFavorite(app.get_id());
             if (unpin && dragActor && this._settings.get_boolean('poof')) {
                 this._poof(app, dragActor);
@@ -1809,8 +1851,9 @@ export class Dock {
             }
         });
         draggable.connect('drag-end', (d, time, success) => {
+            this._dragItem = null;
             if (alive)
-                button.opacity = 255;
+                button.opacity = item.indicator.opacity = item.badge.opacity = item.progress.opacity = 255;
             Main.overview.endItemDrag(delegate);
             if (!success && unpin)
                 AppFavorites.getAppFavorites().removeFavorite(app.get_id());
@@ -1892,7 +1935,7 @@ export class Dock {
     }
 
     _setDropIndex(index) {
-        if (index === this._dropIndex)
+        if (this._stopped || index === this._dropIndex)
             return;
         this._dropIndex = index;
         this._layout(true);
@@ -1904,8 +1947,10 @@ export class Dock {
         if (!this._settings.get_boolean('dnd') || !(app instanceof Shell.App) || app.is_window_backed())
             return DND.DragMotionResult.NO_DROP;
         this.startDrag(global.stage.get_grab_actor());
-        const from = AppFavorites.getAppFavorites().getFavorites().indexOf(app);
-        this._setDropIndex(dropIndex(this._restNoDrop.centers, this._geom.slot, along, this._dropIndex, this._bounds[0], from));
+        const own = this._dragItem?.app === app ? this._items.indexOf(this._dragItem) : -1;
+        const from = own >= 0 ? -1 : AppFavorites.getAppFavorites().getFavorites().indexOf(app);
+        const open = this._dropIndex ?? (own >= 0 ? own : null);
+        this._setDropIndex(dropIndex(this._restNoDrop.centers, this._geom.slot, along, open, this._bounds[0], from));
         return this._dropIndex === null ? DND.DragMotionResult.NO_DROP : DND.DragMotionResult.MOVE_DROP;
     }
 
@@ -1919,6 +1964,8 @@ export class Dock {
         const favorites = AppFavorites.getAppFavorites();
         const from = favorites.getFavorites().indexOf(app);
         // moveFavoriteToPos counts with the app already taken out.
+        if (from >= 0 && (pos === from || pos === from + 1))
+            return true;
         if (from >= 0)
             favorites.moveFavoriteToPos(app.get_id(), pos > from ? pos - 1 : pos);
         else

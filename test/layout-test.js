@@ -97,6 +97,10 @@ check(dropIndex(drop, SLOT, drop[3] + SLOT + 5, 3, 5, -1) === 4, 'pointer behind
 check(dropIndex(drop, SLOT, drop[2] - 5, null, 5, 2) === null && dropIndex(drop, SLOT, drop[2] + 5, null, 5, 2) === null,
     'dropping an icon next to itself moves it');
 check(dropIndex(drop, SLOT, drop[4] + 5, null, 5, 2) === 5, 'moving an icon to the end refused');
+const picked = rest(5, SLOT, [4, 0, -SLOT / 2, -SLOT / 2, 0, 4]).centers;
+picked[2] += SLOT / 2;
+for (const [dx, index] of [[0, 2], [SLOT - 1, 2], [SLOT + 1, 4], [1 - SLOT, 2], [-SLOT - 1, 1]])
+    check(dropIndex(picked, SLOT, drop[2] + dx, 2, 5, -1) === index, `dragged icon moved wrongly at dx=${dx}`);
 
 // Lift and grow: only the hovered icon rises and grows, in place.
 r = hover('rise', N, SLOT, 3.5 * SLOT, ZOOM, 1);

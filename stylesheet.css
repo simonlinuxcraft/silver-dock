@@ -111,6 +111,7 @@
 }
 
 .silver-dock-preview-close {
+    color: rgba(235, 237, 242, 0.95);
     border-radius: 99px;
     padding: 3px;
 }

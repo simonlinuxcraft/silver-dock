@@ -4,6 +4,7 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {setVertical, trustHover} from './compat.js';
@@ -237,6 +238,7 @@ export class WindowPreviews {
         title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         const close = new St.Button({
             style_class: 'silver-dock-preview-close',
+            accessible_name: _('Close'),
             child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 12}),
         });
         close.connect('clicked', () => win.delete(global.get_current_time()));

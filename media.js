@@ -5,6 +5,7 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const MPRIS = 'org.mpris.MediaPlayer2';
@@ -91,19 +92,20 @@ function playerItem({proxy}, app) {
     const title = new St.Label({style_class: 'silver-dock-media-title', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
     title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
     box.add_child(title);
-    const button = (method, iconName) => {
+    const button = (method, iconName, name) => {
         const b = new St.Button({
             style_class: 'silver-dock-media-button',
             can_focus: true,
+            accessible_name: name,
             child: new St.Icon({icon_name: iconName, icon_size: 16}),
         });
         b.connect('clicked', () => proxy.call(method, null, Gio.DBusCallFlags.NONE, -1, null, null));
         box.add_child(b);
         return b;
     };
-    const previous = button('Previous', 'media-skip-backward-symbolic');
-    const play = button('PlayPause', 'media-playback-start-symbolic');
-    const next = button('Next', 'media-skip-forward-symbolic');
+    const previous = button('Previous', 'media-skip-backward-symbolic', _('Previous'));
+    const play = button('PlayPause', 'media-playback-start-symbolic', _('Play or pause'));
+    const next = button('Next', 'media-skip-forward-symbolic', _('Next'));
     item.add_child(box);
 
     const update = () => {

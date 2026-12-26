@@ -60,6 +60,7 @@ const FADE_TIME = 120;
 const REVEAL_TIME = 3000;
 // the hidden background slides this much further, its shadow with it
 const SHADOW = 16;
+const NAV_KEYS = [Clutter.KEY_Tab, Clutter.KEY_ISO_Left_Tab, Clutter.KEY_Left, Clutter.KEY_Right, Clutter.KEY_Up, Clutter.KEY_Down];
 // like GNOME's hot corner: px of push within ms
 const PRESSURE = 100;
 const PRESSURE_TIMEOUT = 1000;
@@ -280,7 +281,7 @@ export class Dock {
         if (!this._dressed)
             return;
         Main.panel.set_style(this._panelStyle);
-        for (const name of ['ink', 'bright', 'shadow'])
+        for (const name of ['ink', 'bright', 'shadow', 'dressed'])
             Main.panel.remove_style_class_name(`silver-dock-${name}`);
         this._dressBoxes(panelBoxes());
         this._dressed = false;
@@ -329,12 +330,13 @@ export class Dock {
                 this._dressed = true;
             }
             // The alpha comes last: dynamic opacity writes it again.
-            this._panelCss = `margin: ${margin}px ${margin}px 0; border: ${colors.border}; border-radius: ${radius}px; ` +
+            this._panelCss = `margin: ${margin}px ${margin}px 0; padding: 3px; border: ${colors.border}; border-radius: ${radius}px; ` +
                 `transition-duration: 250ms; background-color: rgba(${colors.bg}, `;
             Main.panel.set_style(`${this._panelCss}${opacity});`);
             setClass(Main.panel, 'silver-dock-ink', ink);
             setClass(Main.panel, 'silver-dock-bright', bright);
             setClass(Main.panel, 'silver-dock-shadow', shadow);
+            Main.panel.add_style_class_name('silver-dock-dressed');
             this._dressBoxes(panelBoxes());
         } else {
             this._undress();
@@ -1711,6 +1713,8 @@ export class Dock {
     _barEvent(event) {
         const type = event.type();
         const press = type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN;
+        if (press || type === Clutter.EventType.KEY_PRESS)
+            setClass(this._bar, 'key-nav', !press && NAV_KEYS.includes(event.get_key_symbol()));
         // The click that ends a hold does not reach the game.
         if (this._hold && (type === Clutter.EventType.KEY_PRESS ? event.get_key_symbol() === Clutter.KEY_Escape
             : press && !this._bar.contains(global.stage.get_event_actor(event)))) {

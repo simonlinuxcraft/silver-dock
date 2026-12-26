@@ -139,14 +139,24 @@
 
 /* Themes light up the clock's inner .clock, not its button. */
 #panel.silver-dock.lift-buttons .panel-button:hover,
+#panel.silver-dock.lift-buttons .panel-button.clock-display:hover,
 #panel.silver-dock.lift-buttons .panel-button:hover .clock,
 #panel.silver-dock.warp .arcmenu-panel-menu:hover,
 #panel.silver-dock.quiet-menus .panel-button:active,
+#panel.silver-dock.quiet-menus .panel-button.clock-display:active,
 #panel.silver-dock.quiet-menus .panel-button:active .clock,
 #panel.silver-dock.quiet-menus .panel-button:checked,
-#panel.silver-dock.quiet-menus .panel-button:checked .clock {
+#panel.silver-dock.quiet-menus .panel-button.clock-display:checked,
+#panel.silver-dock.quiet-menus .panel-button:checked .clock,
+#panel.silver-dock.quiet-menus .panel-button:focus,
+#panel.silver-dock.quiet-menus .panel-button.clock-display:focus,
+#panel.silver-dock.quiet-menus .panel-button:focus .clock {
     box-shadow: none;
     background-color: transparent;
+}
+
+#panel.silver-dock.quiet-menus.key-nav .panel-button:focus {
+    box-shadow: inset 0 0 0 2px rgba(128, 132, 140, 0.9);
 }
 
 /* Centered in the dock (takeover.js). Their height is the inner box's, the button's own padding is ignored. */
@@ -158,12 +168,30 @@
 /* The recording and sharing pills keep their color, it is all they are for. */
 #panel.silver-dock.lift-buttons .panel-button.screen-recording-indicator:hover,
 #panel.silver-dock.quiet-menus .panel-button.screen-recording-indicator:active,
+#panel.silver-dock.quiet-menus .panel-button.screen-recording-indicator:focus,
+#panel.silver-dock-bright .panel-button.screen-recording-indicator:hover,
+#panel.silver-dock-bright .panel-button.screen-recording-indicator:active,
+#panel.silver-dock-bright .panel-button.screen-recording-indicator:focus,
+#panel.silver-dock-bright .panel-button.screen-recording-indicator:checked,
+#panel.silver-dock-ink .panel-button.screen-recording-indicator:hover,
+#panel.silver-dock-ink .panel-button.screen-recording-indicator:active,
+#panel.silver-dock-ink .panel-button.screen-recording-indicator:focus,
+#panel.silver-dock-ink .panel-button.screen-recording-indicator:checked,
 #panel.silver-dock.quiet-menus .panel-button.screen-recording-indicator:checked {
     box-shadow: inset 0 0 0 100px #d61f2d;
 }
 
 #panel.silver-dock.lift-buttons .panel-button.screen-sharing-indicator:hover,
 #panel.silver-dock.quiet-menus .panel-button.screen-sharing-indicator:active,
+#panel.silver-dock.quiet-menus .panel-button.screen-sharing-indicator:focus,
+#panel.silver-dock-bright .panel-button.screen-sharing-indicator:hover,
+#panel.silver-dock-bright .panel-button.screen-sharing-indicator:active,
+#panel.silver-dock-bright .panel-button.screen-sharing-indicator:focus,
+#panel.silver-dock-bright .panel-button.screen-sharing-indicator:checked,
+#panel.silver-dock-ink .panel-button.screen-sharing-indicator:hover,
+#panel.silver-dock-ink .panel-button.screen-sharing-indicator:active,
+#panel.silver-dock-ink .panel-button.screen-sharing-indicator:focus,
+#panel.silver-dock-ink .panel-button.screen-sharing-indicator:checked,
 #panel.silver-dock.quiet-menus .panel-button.screen-sharing-indicator:checked {
     box-shadow: inset 0 0 0 100px #ff861a;
 }
@@ -241,6 +269,61 @@
 
 #panel.silver-dock-bright .privacy-indicator {
     color: #ff7800;
+}
+
+#panel.silver-dock-dressed .panel-button,
+#panel.silver-dock-dressed .panel-button .clock {
+    border-radius: 99px;
+}
+
+#panel.silver-dock .panel-button,
+#panel.silver-dock .panel-button .clock {
+    border: 3px solid transparent;
+    border-radius: 14px;
+}
+
+#panel.silver-dock-bright .panel-button:hover .clock,
+#panel.silver-dock-bright .panel-button:focus .clock,
+#panel.silver-dock-bright .panel-button:active .clock,
+#panel.silver-dock-bright .panel-button:checked .clock,
+#panel.silver-dock-ink .panel-button:hover .clock,
+#panel.silver-dock-ink .panel-button:focus .clock,
+#panel.silver-dock-ink .panel-button:active .clock,
+#panel.silver-dock-ink .panel-button:checked .clock {
+    box-shadow: none;
+    background-color: transparent;
+}
+
+#panel.silver-dock-bright .panel-button:hover,
+#panel.silver-dock-bright .panel-button:focus,
+#panel.silver-dock-bright .panel-button.clock-display:hover,
+#panel.silver-dock-bright .panel-button.clock-display:focus {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.12);
+    background-color: transparent;
+}
+
+#panel.silver-dock-bright .panel-button:active,
+#panel.silver-dock-bright .panel-button:checked,
+#panel.silver-dock-bright .panel-button.clock-display:active,
+#panel.silver-dock-bright .panel-button.clock-display:checked {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.2);
+    background-color: transparent;
+}
+
+#panel.silver-dock-ink .panel-button:hover,
+#panel.silver-dock-ink .panel-button:focus,
+#panel.silver-dock-ink .panel-button.clock-display:hover,
+#panel.silver-dock-ink .panel-button.clock-display:focus {
+    box-shadow: inset 0 0 0 100px rgba(28, 29, 33, 0.1);
+    background-color: transparent;
+}
+
+#panel.silver-dock-ink .panel-button:active,
+#panel.silver-dock-ink .panel-button:checked,
+#panel.silver-dock-ink .panel-button.clock-display:active,
+#panel.silver-dock-ink .panel-button.clock-display:checked {
+    box-shadow: inset 0 0 0 100px rgba(28, 29, 33, 0.16);
+    background-color: transparent;
 }
 
 /* Silver Dock with the system accent (GNOME 47+): the focused app's dot. After the ink rules. */

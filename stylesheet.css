@@ -384,3 +384,63 @@
     background-color: white;
     box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
 }
+
+.silver-dock-update {
+    width: 460px;
+    padding: 24px;
+    border-radius: 20px;
+}
+
+.silver-dock-update .modal-dialog-content-box {
+    margin: 0 0 20px;
+    padding: 0;
+    spacing: 16px;
+}
+
+.silver-dock-update-head {
+    spacing: 16px;
+}
+
+.silver-dock-update-icon {
+    padding: 12px;
+    border-radius: 14px;
+}
+
+.silver-dock-update-title {
+    font-size: 1.35em;
+    font-weight: bold;
+}
+
+.silver-dock-update-notes {
+    max-height: 220px;
+    padding: 12px;
+    border-radius: 12px;
+}
+
+.silver-dock-update-progress {
+    spacing: 12px;
+}
+
+.silver-dock-update-track {
+    height: 8px;
+    border-radius: 4px;
+}
+
+.silver-dock-update-percent {
+    font-feature-settings: "tnum";
+}
+
+.silver-dock-update-small {
+    font-size: 0.85em;
+}
+
+.silver-dock-update .silver-dock-update-button {
+    margin: 0 4px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 12px;
+}
+
+.silver-dock-update .silver-dock-update-button:focus {
+    box-shadow: inset 0 0 0 2px rgba(127, 127, 127, 0.8);
+}

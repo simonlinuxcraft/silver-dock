@@ -107,6 +107,12 @@ check(rows['Buy me a coffee']?.activatable &&
 for (const title of ['Downloads', 'Trash', 'System load', 'Weather next to the clock', 'Collect tray icons behind an arrow'])
     check(rows[title].get_ancestor(Adw.PreferencesPage)?.title === 'Contents', `${title} not on the contents page`);
 check(Object.keys(rows).some(t => t.startsWith(`Silver Dock ${metadata['version-name']}, GNOME Shell `)), 'version line missing');
+check(!rows['Installs three days after the release'].visible, 'auto update notice shown without auto updates');
+rows['New versions'].selected = 2;
+check(rows['Installs three days after the release'].visible, 'auto update notice hidden');
+check(settings.get_string('updates') === 'auto', 'updates combo not written');
+rows['Check for updates'].emit('activated');
+check(settings.get_boolean('update-request'), 'update window not requested');
 rows['Design'].selected = 1;
 check(settings.get_string('design') === 'float', 'design combo not written');
 check(!rows['Separate islands for menu, apps and clock'].visible, 'islands row shown with the floating design');

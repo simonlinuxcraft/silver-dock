@@ -16,6 +16,7 @@ import {WindowPreviews} from './previews.js';
 import {SystemLoad} from './sysload.js';
 import {clockButton} from './takeover.js';
 import {TrayOverflow} from './tray.js';
+import {Updater} from './update.js';
 import {Weather, WeatherButton} from './weather.js';
 
 // ms after a window appears in which demands-attention is GNOME's, not the app's (urgent is always the app's)
@@ -39,7 +40,7 @@ export default class SilverDock extends Extension {
     }
 
     _setup() {
-        this.settings = this.getSettings();
+        this.settings = this._store ??= this.getSettings();
         this._iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
         this.volumes = Gio.VolumeMonitor.get();
@@ -63,7 +64,7 @@ export default class SilverDock extends Extension {
             'changed::autohide', () => this._each(dock => dock.trackBar()),
             'changed', (settings, key) => {
                 // The tray and the weather handle their own, the shell writes tray-known.
-                if (['tray-known', 'tray-pinned', 'weather-location', 'weather-unit'].includes(key))
+                if (['tray-known', 'tray-pinned', 'weather-location', 'weather-unit'].includes(key) || key.startsWith('update'))
                     return;
                 if (key === 'all-monitors')
                     this._build(false);
@@ -104,6 +105,7 @@ export default class SilverDock extends Extension {
 
         this._services();
         this._build(true);
+        this.updater = new Updater(this);
     }
 
     // Also after a failed enable, every step tolerates missing parts.
@@ -146,7 +148,7 @@ export default class SilverDock extends Extension {
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         this._watched?.forEach(win => win.disconnectObject(this));
         this.volumes?.disconnectObject(this);
-        for (const name of ['launcher', 'notifications', 'media', 'trash', 'load', 'tray', '_panelWeather', 'weather']) {
+        for (const name of ['launcher', 'notifications', 'media', 'trash', 'load', 'tray', '_panelWeather', 'weather', 'updater']) {
             this[name]?.destroy();
             this[name] = null;
         }
@@ -276,6 +278,10 @@ export default class SilverDock extends Extension {
         const colors = this.settings?.get_string('colors');
         if (['theme', 'wallpaper'].includes(colors) || colors === 'dock' && this.settings.get_string('scheme') === 'system')
             this._each(dock => dock.paint());
+    }
+
+    dialogColors() {
+        return this._docks[0]?.colors ?? COLORS;
     }
 
     prefersDark() {

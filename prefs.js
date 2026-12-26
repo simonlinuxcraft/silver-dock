@@ -280,6 +280,20 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         head.append(new Gtk.Label({label: _('A dock for GNOME, made in my spare time.'), wrap: true,
             justify: Gtk.Justification.CENTER, margin_top: 6}));
         group(about).add(head);
+        const warranty = _('Free software, provided as is and without warranty, as far as the law allows. You install it at your own risk.');
+        const updates = group(about, _('Updates'));
+        choice(updates, 'updates', _('New versions'),
+            [['off', _('Do not look')], ['notify', _('Tell me')], ['auto', _('Install automatically')]])
+            .subtitle = _('Asks GitHub once a day, GitHub sees your IP address');
+        const risk = new Adw.ActionRow({title: _('Installs three days after the release'), subtitle: warranty});
+        risk.add_prefix(new Gtk.Image({icon_name: 'dialog-information-symbolic'}));
+        updates.add(risk);
+        showIf(risk, () => is('updates', 'auto'), 'updates');
+        const now = new Adw.ActionRow({title: _('Check for updates'), activatable: true});
+        now.add_prefix(new Gtk.Image({icon_name: 'software-update-available-symbolic'}));
+        now.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
+        now.connect('activated', () => settings.set_boolean('update-request', true));
+        updates.add(now);
         const links = group(about);
         const link = (title, subtitle, icon, uri) => {
             const row = new Adw.ActionRow({title, subtitle, activatable: true});
@@ -300,6 +314,7 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         link(_('Source code'), _('All of it is on GitHub'), 'applications-engineering-symbolic', this.metadata.url);
         link(_('Found a bug?'), _('Tell me on GitHub, with the line below'), 'dialog-warning-symbolic',
             `${this.metadata.url}/issues`);
+        link(_('No warranty'), warranty, 'dialog-information-symbolic', `${this.metadata.url}/blob/main/LICENSE`);
         const info = `${this.metadata.name} ${this.metadata['version-name']}, GNOME Shell ${Config.PACKAGE_VERSION}, ` +
             `${GLib.getenv('XDG_SESSION_TYPE') ?? 'unknown session'}`;
         const copy = new Adw.ActionRow({title: info, subtitle: _('Click to copy'), activatable: true});

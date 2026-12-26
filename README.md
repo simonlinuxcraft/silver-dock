@@ -37,6 +37,7 @@ holds the top bar's menu, clock, tray and system menu.
 - Tray icons collected behind an arrow, the ones you pick stay in the bar
 - Over a fullscreen window the bar stays out of the way. The ArcMenu key brings it along, after a click on the bar it stays for the volume and the other menus until Escape or a click back into the window
 - Separators, a soft shadow, autohide, opaque while a window touches the bar. A hidden bar comes back when the pointer pushes against the edge or an app asks for attention
+- Tells about a new version, shows what is new and installs it on a click. It asks GitHub once a day, GitHub sees your IP address then. Installing without asking is off by default and waits three days after a release, not looking at all is an option too
 
 Every extra can be switched off in the preferences, their window takes the dock's colors.
 
@@ -73,6 +74,7 @@ differences live in `compat.js`.
 ```
 gjs -m test/layout-test.js   # hover math
 gjs -m test/colors-test.js   # GTK theme colors
+gjs -m test/version-test.js  # version compare, release notes
 test/smoke.sh                # headless GNOME Shell: enable/disable, settings, prefs, demo apps
 test/smoke.sh --show         # the same in a window (needs mutter-dev-bin)
 test/gnome.sh [46 47 ...]    # smoke.sh on GNOME 46 to 49 and 51 in podman, X11 too up to 48
@@ -92,6 +94,16 @@ msgmerge --update po/de.po po/silver-dock.pot
 
 A new language starts with `msginit -l <lang> -i po/silver-dock.pot -o po/<lang>.po`.
 
+## Releases
+
+The updater reads the latest GitHub release. It needs the tag `v` plus `version-name`, that version
+in the tag's `metadata.json`, the ZIP as `silverdock-v<version>.zip`, and what is new as the release text.
+Never remove or rename a settings key: until the next login the old code runs on the new files.
+
 ## License
 
 GPL-2.0-or-later, see `LICENSE`.
+
+Silver Dock is free of charge and comes as is, without warranty of any kind. As far as the law
+allows, the author is not liable for damage from using, installing or updating it. Sections 11
+and 12 of the license apply.

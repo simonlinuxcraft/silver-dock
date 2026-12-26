@@ -301,5 +301,26 @@
       <default>true</default>
       <summary>A hidden bar only comes back when the pointer pushes against the screen edge, not when it passes by</summary>
     </key>
+    <key name="updates" type="s">
+      <choices>
+        <choice value="off"/>
+        <choice value="notify"/>
+        <choice value="auto"/>
+      </choices>
+      <default>'notify'</default>
+      <summary>Ask GitHub for a new version once a day: never, tell about it, or install it by itself</summary>
+    </key>
+    <key name="update-checked" type="x">
+      <default>0</default>
+      <summary>When GitHub was last asked, in seconds since 1970</summary>
+    </key>
+    <key name="update-skip" type="s">
+      <default>''</default>
+      <summary>The version not to tell about</summary>
+    </key>
+    <key name="update-request" type="b">
+      <default>false</default>
+      <summary>Set by the preferences to open the update window, the shell resets it</summary>
+    </key>
   </schema>
 </schemalist>

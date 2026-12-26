@@ -114,7 +114,7 @@ function eject(mount) {
 
 export class TrashWatcher {
     constructor(onChange) {
-        this.full = false;
+        this.full = null;
         this._onChange = onChange;
         this._file = Gio.File.new_for_uri('trash:///');
         this._cancellable = new Gio.Cancellable();

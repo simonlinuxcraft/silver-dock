@@ -612,11 +612,11 @@ export class Dock {
             .sort((a, b) => (pos.get(a) ?? last) - (pos.get(b) ?? last));
         const places = [
             ...this._settings.get_boolean('downloads') ? [DOWNLOADS] : [],
-            // Several settings written at once: the icon waits for its service.
-            ...this._settings.get_boolean('system-monitor') && this._ext.load ? [SYSMON] : [],
-            ...this._settings.get_boolean('trash') ? [TRASH] : [],
             ...driveMounts(this._ext.volumes, this._settings.get_boolean('drives'),
                 this._settings.get_boolean('internal-drives')),
+            ...this._settings.get_boolean('trash') ? [TRASH] : [],
+            // Several settings written at once: the icon waits for its service.
+            ...this._settings.get_boolean('system-monitor') && this._ext.load ? [SYSMON] : [],
         ];
 
         // Not on a rebuild, every icon would pop.
@@ -1258,9 +1258,11 @@ export class Dock {
                     item.fillMedia = mediaSection(item.menu, this._ext.media, item.app);
             } else {
                 item.menu = new PopupMenu.PopupMenu(item.button, 0.5, this._side);
-                placeActions(item.key).forEach(([label, action]) => item.menu.addAction(label, action));
+                const rows = placeActions(item.key).map(([label, action]) => item.menu.addAction(label, action));
                 if (item.key === DOWNLOADS)
                     item.fillMenu = downloadsSection(item.menu);
+                else if (item.key === TRASH)
+                    item.fillMenu = () => rows[1].setSensitive(this._ext.trash?.full !== false);
             }
             Main.uiGroup.add_child(item.menu.actor);
             // One manager each: a shared one opens the menu of whatever icon or bar spot the pointer enters.
@@ -1360,17 +1362,21 @@ export class Dock {
         const middle = mouseButton === 2;
         const action = this._settings.get_string(middle ? 'middle-click' : 'click-action');
         // The previews take no keyboard focus.
-        if (!middle && action === 'previews' && windows.length > 1 &&
+        if (!middle && action === 'previews' && windows.length > 1 && this._previews.anchor !== button &&
             Clutter.get_current_event()?.type() !== Clutter.EventType.KEY_RELEASE) {
             this._previews.show(app, button, this._side);
             return;
         }
         this._previews.hide();
         if (middle && action !== 'new-window') {
-            if (action === 'minimize')
+            if (action === 'minimize' && windows.length && windows.every(win => win.minimized)) {
+                windows.forEach(win => win.unminimize());
+                app.activate();
+            } else if (action === 'minimize') {
                 windows.forEach(win => win.minimize());
-            else if (action === 'close')
+            } else if (action === 'close') {
                 app.request_quit();
+            }
             return;
         }
         // GNOME only reports a start for apps with StartupNotify.

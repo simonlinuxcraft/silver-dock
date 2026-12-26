@@ -43,7 +43,8 @@ Every extra can be switched off in the preferences, their window takes the dock'
 
 ## Install
 
-Download the ZIP from [gnome-look.org](https://www.gnome-look.org/p/2381251/) and install it:
+Download the ZIP from [gnome-look.org](https://www.gnome-look.org/p/2381251/) or the
+[GitHub releases](https://github.com/simonlinuxcraft/silver-dock/releases/latest) and install it:
 
 ```
 gnome-extensions install --force silverdock-v*.zip
@@ -54,7 +55,7 @@ Switch other docks off (ubuntu-dock, dash-to-dock, dash-to-panel).
 
 ### From source
 
-`main` can be ahead of the release on gnome-look.org. Pack it in this folder, the ZIP is named
+`main` can be ahead of the latest release. Pack it in this folder, the ZIP is named
 after `version-name` in `metadata.json`, and install it as above:
 
 ```

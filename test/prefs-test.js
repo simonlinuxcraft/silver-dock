@@ -104,6 +104,8 @@ rows['Bounce while an app starts'].active = false;
 check(!settings.get_boolean('bounce'), 'bounce switch not written');
 check(rows['Buy me a coffee']?.activatable &&
     rows['Buy me a coffee'].get_ancestor(Adw.PreferencesPage)?.title === 'About', 'ko-fi row missing or not on the about page');
+for (const title of ['Downloads', 'Trash', 'System load', 'Weather next to the clock', 'Collect tray icons behind an arrow'])
+    check(rows[title].get_ancestor(Adw.PreferencesPage)?.title === 'Contents', `${title} not on the contents page`);
 check(Object.keys(rows).some(t => t.startsWith(`Silver Dock ${metadata['version-name']}, GNOME Shell `)), 'version line missing');
 rows['Design'].selected = 1;
 check(settings.get_string('design') === 'float', 'design combo not written');
@@ -111,6 +113,21 @@ check(!rows['Separate islands for menu, apps and clock'].visible, 'islands row s
 rows['Design'].selected = 0;
 check(!rows['Separate islands for menu, apps and clock'].visible, 'islands row shown on the left');
 settings.set_string('position', 'bottom');
+const surface = ['Shadow', 'Corner radius', 'Background opacity (%)', 'Light or dark', 'Opaque while a window touches the bar'];
+const blur = rows['Blur the wallpaper behind the bar'];
+check(blur.visible && surface.every(title => rows[title].visible), 'surface rows hidden with the silver design');
+rows['Design'].selected = 2;
+check(!blur.visible && !surface.some(title => rows[title].visible), 'surface rows shown with the transparent design');
+rows['Design'].selected = 1;
+settings.set_string('position', 'left');
+settings.set_boolean('style-top-bar', false);
+check(!blur.visible && !surface.some(title => rows[title].visible), 'surface rows shown for floating icons on the side');
+rows['Design'].selected = 2;
+settings.set_string('position', 'left');
+settings.set_boolean('style-top-bar', true);
+check(!blur.visible && surface.every(title => rows[title].visible), 'surface rows hidden though the top bar has one');
+settings.set_string('position', 'bottom');
+rows['Design'].selected = 0;
 check(rows['Separate islands for menu, apps and clock'].visible, 'islands row hidden with the silver design');
 settings.set_boolean('keep-top-bar', true);
 check(!rows['Separate islands for menu, apps and clock'].visible, 'islands row shown with a kept top bar');

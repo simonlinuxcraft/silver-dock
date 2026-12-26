@@ -142,16 +142,10 @@ export default class SilverDockPrefs extends ExtensionPreferences {
             'position', 'keep-top-bar');
         showIf(toggle(topBar, 'open-highlight', _('Light up the button of an open menu')), topBarInDock,
             'position', 'keep-top-bar');
-        const weather = fold(topBar, 'weather', _('Weather next to the clock'));
-        weather.subtitle = _('The place you type in and your IP address go to Open-Meteo');
-        const place = new Adw.EntryRow({title: _('Place, the weather comes from Open-Meteo'), show_apply_button: true,
-            text: settings.get_value('weather-location').deepUnpack()[0]});
-        place.connect('apply', () => findPlace(place));
-        weather.add_row(place);
-        choice(weather, 'weather-unit', _('Unit'), [['celsius', _('Celsius, km/h')], ['fahrenheit', _('Fahrenheit, mph')]]);
         const hiding = group(general, _('Hiding'));
-        toggle(fold(hiding, 'autohide', _('Hide when a window overlaps the bar')), 'edge-pressure',
-            _('Only come back when the pointer pushes against the edge'));
+        const autohide = fold(hiding, 'autohide', _('Hide when a window overlaps the bar'));
+        toggle(autohide, 'edge-pressure', _('Only come back when the pointer pushes against the edge'));
+        toggle(autohide, 'springy', _('Bar springs back in after hiding'));
 
         const appearance = page(_('Appearance'), 'applications-graphics-symbolic');
         const bar = group(appearance, _('Bar'));
@@ -159,52 +153,49 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         // Floating always has them, and they split the top bar's content: none without it in the dock.
         showIf(toggle(bar, 'islands', _('Separate islands for menu, apps and clock')),
             () => is('design', 'silver') && topBarInDock(), 'design', 'position', 'keep-top-bar');
-        showIf(toggle(bar, 'tray-pill', _('Pill behind the tray icons')), topBarInDock, 'position', 'keep-top-bar');
         spin(bar, 'margin', _('Distance from screen edge'), 0, 48, 1);
-        spin(bar, 'radius', _('Corner radius'), 0, 48, 1);
-        toggle(bar, 'shadow', _('Shadow'));
+        const hasBar = () => is('design', 'silver') || is('design', 'float') && topBarInDock();
+        const hasSurface = () => hasBar() || !topBarInDock() && settings.get_boolean('style-top-bar');
+        const surfaceKeys = ['design', 'position', 'keep-top-bar', 'style-top-bar'];
+        showIf(spin(bar, 'radius', _('Corner radius'), 0, 48, 1), hasSurface, ...surfaceKeys);
+        showIf(toggle(bar, 'shadow', _('Shadow')), hasSurface, ...surfaceKeys);
         toggle(bar, 'separators', _('Separators'));
-        spin(fold(bar, 'blur', _('Blur the wallpaper behind the bar')), 'blur-radius', _('Strength'), 5, 100, 5);
+        const blur = fold(bar, 'blur', _('Blur the wallpaper behind the bar'));
+        spin(blur, 'blur-radius', _('Strength'), 5, 100, 5);
+        showIf(blur, hasBar, ...surfaceKeys);
         const colors = group(appearance, _('Colors'));
         choice(colors, 'colors', _('Colors from'),
             [['dock', _('Design default')], ['theme', _('Shell and GTK theme')], ['custom', _('Own color')],
                 ['wallpaper', _('Wallpaper')]]);
         // Only the design's own colors come in light and dark.
         showIf(choice(colors, 'scheme', _('Light or dark'), [['design', _('As the design')], ['light', _('Light')],
-            ['dark', _('Dark')], ['system', _('As the system')]]), () => is('colors', 'dock'), 'colors');
-        showIf(color(colors, 'color', _('Color')), () => is('colors', 'custom'), 'colors');
-        showIf(spin(colors, 'opacity', _('Background opacity (%)'), 0, 100, 5), () => !is('colors', 'theme'), 'colors');
-        toggle(colors, 'dynamic-opacity', _('Opaque while a window touches the bar'));
+            ['dark', _('Dark')], ['system', _('As the system')]]), () => is('colors', 'dock') && hasSurface(),
+            'colors', ...surfaceKeys);
+        showIf(color(colors, 'color', _('Color')), () => is('colors', 'custom') && hasSurface(), 'colors', ...surfaceKeys);
+        showIf(spin(colors, 'opacity', _('Background opacity (%)'), 0, 100, 5), () => !is('colors', 'theme') && hasSurface(),
+            'colors', ...surfaceKeys);
+        showIf(toggle(colors, 'dynamic-opacity', _('Opaque while a window touches the bar')), hasSurface, ...surfaceKeys);
         const icons = group(appearance, _('Icons'));
         spin(icons, 'icon-size', _('Icon size'), 24, 96, 2);
         toggle(icons, 'highlight-active', _('Highlight the active app'));
         color(fold(icons, 'tint-icons', _('Tint app icons')), 'icon-color', _('Icon color'));
 
-        const behavior = page(_('Behavior'), 'input-mouse-symbolic');
-        const clicks = group(behavior, _('Clicks and scrolling'));
-        const minimizeAll = _('Minimize all its windows');
-        choice(clicks, 'click-action', _('Click on an app'), [['previews', _('Previews if it has several windows')],
-            ['cycle', _('Minimize or switch windows')], ['minimize', minimizeAll], ['raise', _('Only bring to the front')]]);
-        choice(clicks, 'middle-click', _('Middle click'), [['new-window', _('New window')], ['minimize', minimizeAll],
-            ['close', _('Close the app')], ['none', _('Nothing')]]);
-        toggle(clicks, 'scroll', _('Scroll over an icon to switch its windows'));
-        toggle(clicks, 'scroll-workspaces', _('Scroll on a free spot to switch workspaces'));
-        toggle(clicks, 'dnd', _('Drag to rearrange, pin and unpin apps'));
-        const pointing = group(behavior, _('Names and previews'));
-        toggle(pointing, 'tooltips', _('Show app names on hover'));
-        toggle(fold(pointing, 'previews', _('Show window previews on hover')), 'peek', _('Show only that window while on its preview'));
-        const extras = group(behavior, _('Badges and media'));
-        const badges = fold(extras, 'badges', _('Badges and progress on app icons'));
-        toggle(badges, 'notification-badges', _('Count notifications of apps without their own badge'));
-        toggle(badges, 'badge-pop', _('Badges pop up'));
-        toggle(extras, 'media', _('Media controls in the right click menu'));
-        toggle(extras, 'recent-files', _('Recent files in the right click menu'));
-        const places = group(behavior, _('Places'));
-        toggle(places, 'trash', _('Trash'));
-        toggle(fold(places, 'drives', _('Removable drives (USB sticks, SD cards)')), 'internal-drives', _('Internal drives too'));
+        const contents = page(_('Contents'), 'view-list-symbolic');
+        const places = group(contents, _('Places'));
         toggle(places, 'downloads', _('Downloads'));
-        toggle(places, 'system-monitor', _('System load'));
-        const tray = fold(group(behavior, _('Tray')), 'tray-overflow', _('Collect tray icons behind an arrow'));
+        toggle(fold(places, 'drives', _('Removable drives (USB sticks, SD cards)')), 'internal-drives', _('Internal drives too'));
+        toggle(places, 'trash', _('Trash'));
+        const status = group(contents, _('Status'));
+        toggle(status, 'system-monitor', _('System load'));
+        const weather = fold(status, 'weather', _('Weather next to the clock'));
+        weather.subtitle = _('The place you type in and your IP address go to Open-Meteo');
+        const place = new Adw.EntryRow({title: _('Place, the weather comes from Open-Meteo'), show_apply_button: true,
+            text: settings.get_value('weather-location').deepUnpack()[0]});
+        place.connect('apply', () => findPlace(place));
+        weather.add_row(place);
+        choice(weather, 'weather-unit', _('Unit'), [['celsius', _('Celsius, km/h')], ['fahrenheit', _('Fahrenheit, mph')]]);
+        const trayIcons = group(contents, _('Tray'));
+        const tray = fold(trayIcons, 'tray-overflow', _('Collect tray icons behind an arrow'));
         let pins = [];
         const fillTray = () => {
             pins.forEach(row => tray.remove(row));
@@ -227,7 +218,29 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         };
         fillTray();
         settings.connect('changed::tray-known', fillTray);
+        showIf(toggle(trayIcons, 'tray-pill', _('Pill behind the tray icons')), topBarInDock, 'position', 'keep-top-bar');
 
+        const behavior = page(_('Behavior'), 'input-mouse-symbolic');
+        const clicks = group(behavior, _('Clicks and scrolling'));
+        const minimizeAll = _('Minimize all its windows');
+        choice(clicks, 'click-action', _('Click on an app'), [['previews', _('Previews if it has several windows')],
+            ['cycle', _('Minimize or switch windows')], ['minimize', minimizeAll], ['raise', _('Only bring to the front')]]);
+        choice(clicks, 'middle-click', _('Middle click'), [['new-window', _('New window')], ['minimize', minimizeAll],
+            ['close', _('Close the app')], ['none', _('Nothing')]]);
+        toggle(clicks, 'scroll', _('Scroll over an icon to switch its windows'));
+        toggle(clicks, 'scroll-workspaces', _('Scroll on a free spot to switch workspaces'));
+        toggle(clicks, 'dnd', _('Drag to rearrange, pin and unpin apps'));
+        const pointing = group(behavior, _('Names and previews'));
+        toggle(pointing, 'tooltips', _('Show app names on hover'));
+        toggle(pointing, 'previews', _('Show window previews on hover'));
+        showIf(toggle(pointing, 'peek', _('Show only that window while on its preview')),
+            () => settings.get_boolean('previews') || is('click-action', 'previews'), 'previews', 'click-action');
+        const extras = group(behavior, _('Badges and media'));
+        const badges = fold(extras, 'badges', _('Badges and progress on app icons'));
+        toggle(badges, 'notification-badges', _('Count notifications of apps without their own badge'));
+        toggle(badges, 'badge-pop', _('Badges pop up'));
+        toggle(extras, 'media', _('Media controls in the right click menu'));
+        toggle(extras, 'recent-files', _('Recent files in the right click menu'));
         const motion = page(_('Animation'), 'media-playback-start-symbolic');
         const hover = group(motion, _('Hover'));
         choice(hover, 'animation', _('Hover animation'),
@@ -240,11 +253,10 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         toggle(moving, 'bounce', _('Bounce while an app starts'));
         toggle(moving, 'attention', _('Wiggle when an app asks for attention'));
         toggle(moving, 'squash', _('Squash on click'));
-        toggle(moving, 'poof', _('A little cloud when an app is dragged off'));
+        showIf(toggle(moving, 'poof', _('A little cloud when an app is dragged off')), () => settings.get_boolean('dnd'), 'dnd');
         toggle(moving, 'glide', _('Window dots glide'));
         toggle(moving, 'intro', _('Rise in a wave after login and unlock'));
         const windows = group(motion, _('Bar and windows'));
-        toggle(windows, 'springy', _('Bar springs back in after hiding'));
         toggle(windows, 'minimize-to-icon', _('Windows minimize into their icon'));
         showIf(toggle(windows, 'warp', _('Warp start for the ArcMenu button')), topBarInDock, 'position', 'keep-top-bar');
 

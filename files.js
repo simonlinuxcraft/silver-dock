@@ -6,7 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {downloadsDir} from './places.js';
+import {downloadsDir, launchUri} from './places.js';
 
 const SHOWN = 10;
 const ATTRS = 'standard::name,standard::display-name,standard::symbolic-icon,standard::is-hidden,standard::is-backup,time::modified';
@@ -14,14 +14,16 @@ const ATTRS = 'standard::name,standard::display-name,standard::symbolic-icon,sta
 const PARTIAL = /\.(part|crdownload|download)$/;
 
 function open(file, appInfo) {
+    const fail = e => Main.notifyError(_('Cannot open %s').format(file.get_basename()), e.message);
+    const context = global.create_app_launch_context(0, -1);
+    if (!appInfo) {
+        launchUri(file.get_uri(), context, fail);
+        return;
+    }
     try {
-        const context = global.create_app_launch_context(0, -1);
-        if (appInfo)
-            appInfo.launch([file], context);
-        else
-            Gio.AppInfo.launch_default_for_uri(file.get_uri(), context);
+        appInfo.launch([file], context);
     } catch (e) {
-        Main.notifyError(_('Cannot open %s').format(file.get_basename()), e.message);
+        fail(e);
     }
 }
 
@@ -63,8 +65,10 @@ function newest(dir, cancellable, done) {
             }
             children.close_async(GLib.PRIORITY_DEFAULT, null, null);
             done(infos.filter(i => !i.get_is_hidden() && !i.get_is_backup() && !PARTIAL.test(i.get_name()))
-                .sort((a, b) => b.get_attribute_uint64('time::modified') - a.get_attribute_uint64('time::modified'))
-                .slice(0, SHOWN));
+                .map(i => [i.get_attribute_uint64('time::modified'), i])
+                .sort((a, b) => b[0] - a[0])
+                .slice(0, SHOWN)
+                .map(([, i]) => i));
         });
         next();
     });
@@ -105,13 +109,15 @@ function recentFiles(types) {
         return [];
     }
     const entries = [];
+    const matches = new Map();
+    const fits = mime => matches.get(mime) ?? matches.set(mime, types.some(type => Gio.content_type_is_a(mime, type))).get(mime);
     for (const uri of bookmarks.get_uris()) {
         if (!uri.startsWith('file://'))
             continue;
         try {
             const mime = bookmarks.get_mime_type(uri);
             const time = bookmarks.get_modified_date_time(uri).to_unix();
-            if (time >= oldest && types.some(type => Gio.content_type_is_a(mime, type)))
+            if (time >= oldest && fits(mime))
                 entries.push({uri, mime, time});
         } catch {
             // An entry without a type or date.

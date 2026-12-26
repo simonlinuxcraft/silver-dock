@@ -13,8 +13,12 @@ export const SYSMON = 'system-monitor';
 const MONITORS = ['org.gnome.SystemMonitor.desktop', 'gnome-system-monitor.desktop', 'net.nokyan.Resources.desktop'];
 
 export function downloadsDir() {
-    return GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) ??
-        GLib.build_filenamev([GLib.get_home_dir(), 'Downloads']);
+    const home = GLib.get_home_dir();
+    const dir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD);
+    const fallback = GLib.build_filenamev([home, 'Downloads']);
+    if (dir === home && GLib.file_test(fallback, GLib.FileTest.IS_DIR))
+        return fallback;
+    return dir ?? fallback;
 }
 
 function monitorApp() {
@@ -64,11 +68,18 @@ export function openPlace(place) {
     }
     const uri = {[TRASH]: 'trash:///', [DOWNLOADS]: Gio.File.new_for_path(downloadsDir()).get_uri()}[place] ??
         place.get_root().get_uri();
-    try {
-        Gio.AppInfo.launch_default_for_uri(uri, global.create_app_launch_context(0, -1));
-    } catch (e) {
-        Main.notifyError(_('Cannot open %s').format(placeName(place)), e.message);
-    }
+    launchUri(uri, global.create_app_launch_context(0, -1),
+        e => Main.notifyError(_('Cannot open %s').format(placeName(place)), e.message));
+}
+
+export function launchUri(uri, context, fail) {
+    Gio.AppInfo.launch_default_for_uri_async(uri, context, null, (o, res) => {
+        try {
+            Gio.AppInfo.launch_default_for_uri_finish(res);
+        } catch (e) {
+            fail(e);
+        }
+    });
 }
 
 export function placeActions(place) {

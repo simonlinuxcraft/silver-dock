@@ -77,7 +77,7 @@ export class WindowPreviews {
 
     refresh(app) {
         if (this.app === app)
-            this._open(app, this.anchor, this._side);
+            this._start('refresh', 0, () => this.app === app && this._open(app, this.anchor, this._side));
     }
 
     hide() {

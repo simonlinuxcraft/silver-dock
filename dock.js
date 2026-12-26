@@ -311,7 +311,7 @@ export class Dock {
         const tint = this._settings.get_boolean('tint-icons') && parseColor(this._settings.get_string('icon-color'));
         const [red, green, blue] = tint ? tint.split(',').map(Number) : [];
         this._tint = tint ? new Color({red, green, blue, alpha: 255}) : null;
-        this._fg = colors.fg;
+        this._fg = this._clear ? COLORS.fg : colors.fg;
         const bright = !themed && !ink;
         const opacity = themed ? colors.alpha : this._settings.get_int('opacity') / 100;
         this._inkBar(opacity);
@@ -322,7 +322,7 @@ export class Dock {
         const shadow = this._settings.get_boolean('shadow');
         setClass(this._bg, 'silver-dock-shadow', shadow && !this._islands && !this._float);
         this._pieces.forEach(piece => setClass(piece, 'silver-dock-shadow', shadow));
-        this._setBlur(this._settings.get_boolean('blur'));
+        this._setBlur(this._settings.get_boolean('blur') && !this._clear);
 
         if (this._primary && this._ownTopBar && this._settings.get_boolean('style-top-bar')) {
             if (!this._dressed) {
@@ -348,7 +348,7 @@ export class Dock {
         this._bg.set_style(this._islands || this._float ? null : surface);
         this._pieces.forEach((piece, i) => {
             piece.set_style(surface);
-            piece.visible = this._islands && !(this._float && i === 1);
+            piece.visible = this._islands && !(this._float && i === 1) && !this._clear;
         });
         this._bg.remove_transition('opacity');
         this._bg.opacity = this._bgOpacity = Math.round(255 * opacity);
@@ -504,7 +504,10 @@ export class Dock {
         const zoom = this._settings.get_double('zoom');
         const margin = this._settings.get_int('margin');
         const radius = this._settings.get_int('radius');
-        this._float = this._settings.get_string('design') === 'float';
+        const design = this._settings.get_string('design');
+        this._float = design !== 'silver';
+        this._clear = design === 'clear';
+        setClass(this._bar, 'clear', this._clear);
 
         this._style = this._settings.get_string('animation');
         this._position = this._settings.get_string('position');
@@ -2028,8 +2031,9 @@ export class Dock {
     _inkBar(alpha) {
         const ink = this._light && alpha >= 0.5;
         for (const actor of this._dressed ? [this._bar, Main.panel] : [this._bar]) {
-            setClass(actor, 'silver-dock-ink', ink);
-            setClass(actor, 'silver-dock-bright', !this._themed && !ink);
+            const bare = this._clear && actor === this._bar;
+            setClass(actor, 'silver-dock-ink', ink && !bare);
+            setClass(actor, 'silver-dock-bright', bare || !this._themed && !ink);
         }
     }
 

@@ -38,9 +38,10 @@
       <choices>
         <choice value="silver"/>
         <choice value="float"/>
+        <choice value="clear"/>
       </choices>
       <default>'silver'</default>
-      <summary>Design of the bar: Silver Dock's own, or floating icons without a bar, the menu button, the clock and the tray on chips of their own</summary>
+      <summary>Design of the bar: Silver Dock's own, or floating icons without a bar, the menu button, the clock and the tray on chips of their own, or transparent with only the icons</summary>
     </key>
     <key name="scheme" type="s">
       <choices>

@@ -155,7 +155,7 @@ export default class SilverDockPrefs extends ExtensionPreferences {
 
         const appearance = page(_('Appearance'), 'applications-graphics-symbolic');
         const bar = group(appearance, _('Bar'));
-        choice(bar, 'design', _('Design'), [['silver', _('Silver Dock')], ['float', _('Floating')]]);
+        choice(bar, 'design', _('Design'), [['silver', _('Silver Dock')], ['float', _('Floating')], ['clear', _('Transparent')]]);
         // Floating always has them, and they split the top bar's content: none without it in the dock.
         showIf(toggle(bar, 'islands', _('Separate islands for menu, apps and clock')),
             () => is('design', 'silver') && topBarInDock(), 'design', 'position', 'keep-top-bar');

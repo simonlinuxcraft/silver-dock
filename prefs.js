@@ -8,7 +8,7 @@ import Soup from 'gi://Soup?version=3.0';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 import * as Config from 'resource:///org/gnome/Shell/Extensions/js/misc/config.js';
 
-import {dressWindow} from './prefslook.js';
+import {dressWindow, softScroll} from './prefslook.js';
 
 export default class SilverDockPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -21,6 +21,7 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         const page = (title, iconName) => {
             const p = new Adw.PreferencesPage({title, icon_name: iconName});
             window.add(p);
+            softScroll(p);
             return p;
         };
         const group = (p, title = null) => {

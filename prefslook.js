@@ -1,4 +1,5 @@
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
@@ -7,13 +8,42 @@ import {COLORS, dockColors, gtkColors, luma, wallpaperColor} from './colors.js';
 const INK = '28, 29, 33';
 const BRIGHT = '242, 243, 245';
 
-function findStack(widget) {
+const WHEEL_STEP = 40;
+const WHEEL_LEAD = 120;
+
+function findChild(widget, type) {
     for (let child = widget.get_first_child(); child; child = child.get_next_sibling()) {
-        const stack = child instanceof Adw.ViewStack ? child : findStack(child);
-        if (stack)
-            return stack;
+        const found = child instanceof type ? child : findChild(child, type);
+        if (found)
+            return found;
     }
     return null;
+}
+
+export function softScroll(page) {
+    const view = findChild(page, Gtk.ScrolledWindow);
+    if (!view)
+        return;
+    const adj = view.vadjustment;
+    const spring = new Adw.SpringAnimation({widget: view, spring_params: Adw.SpringParams.new(1, 1, 120),
+        target: Adw.PropertyAnimationTarget.new(adj, 'value')});
+    const wheel = new Gtk.EventControllerScroll({flags: Gtk.EventControllerScrollFlags.VERTICAL});
+    wheel.connect('scroll', (_wheel, _dx, dy) => {
+        if (wheel.get_unit() !== Gdk.ScrollUnit.WHEEL) {
+            spring.pause();
+            return false;
+        }
+        const moving = spring.state === Adw.AnimationState.PLAYING;
+        const ahead = (moving ? spring.value_to - adj.value : 0) + dy * WHEEL_STEP;
+        const target = adj.value + Math.max(-WHEEL_LEAD, Math.min(WHEEL_LEAD, ahead));
+        spring.initial_velocity = moving ? spring.velocity : 0;
+        spring.value_from = adj.value;
+        spring.value_to = Math.max(adj.lower, Math.min(adj.upper - adj.page_size, target));
+        spring.reset();
+        spring.play();
+        return true;
+    });
+    view.add_controller(wheel);
 }
 
 export function dressWindow(window, settings, path) {
@@ -59,7 +89,7 @@ window.silver-dock-prefs.csd:not(.maximized):not(.fullscreen) {
 }`);
     };
     window.add_css_class('silver-dock-prefs');
-    const stack = findStack(window);
+    const stack = findChild(window, Adw.ViewStack);
     stack?.connect('notify::visible-child', () => {
         const page = stack.visible_child;
         if (!page)

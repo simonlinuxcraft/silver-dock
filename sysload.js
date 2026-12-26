@@ -70,7 +70,7 @@ export function loadGraph(load, size) {
         cr.arc(r, h - r, r, Math.PI / 2, Math.PI);
         cr.arc(r, r, r, Math.PI, 1.5 * Math.PI);
         cr.closePath();
-        cr.setSourceRGB(0.17, 0.18, 0.21);
+        cr.setSourceRGB(0.22, 0.22, 0.23);
         cr.fill();
 
         const cx = w / 2, cy = h / 2;

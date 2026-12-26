@@ -22,7 +22,7 @@
 }
 
 .silver-dock-shadow {
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
 }
 
 /* Radius and padding are set per icon size. */

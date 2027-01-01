@@ -1,5 +1,4 @@
 import Adw from 'gi://Adw';
-import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
@@ -9,6 +8,9 @@ import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/ex
 import * as Config from 'resource:///org/gnome/Shell/Extensions/js/misc/config.js';
 
 import {dressWindow, softScroll} from './prefslook.js';
+import {rowsFor} from './rows.js';
+
+const clock = await import('./clockprefs.js').catch(e => console.warn(`Silver Dock: ${e.message}`));
 
 export default class SilverDockPrefs extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -29,76 +31,7 @@ export default class SilverDockPrefs extends ExtensionPreferences {
             p.add(g);
             return g;
         };
-        const spin = (g, key, title, lower, upper, step, digits = 0) => {
-            const row = Adw.SpinRow.new_with_range(lower, upper, step);
-            row.set_title(title);
-            row.set_digits(digits);
-            settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
-            put(g, row);
-            return row;
-        };
-        const put = (g, row) => {
-            if (!(row instanceof Adw.ComboRow))
-                row.add_suffix(new Gtk.Image({pixel_size: 16, margin_start: 3}));
-            return g instanceof Adw.ExpanderRow ? g.add_row(row) : g.add(row);
-        };
-        const toggle = (g, key, title) => {
-            const row = new Adw.SwitchRow({title});
-            settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
-            put(g, row);
-            return row;
-        };
-        const fold = (g, key, title) => {
-            const row = new Adw.ExpanderRow({title, show_enable_switch: true});
-            settings.bind(key, row, 'enable-expansion', Gio.SettingsBindFlags.DEFAULT);
-            row.expanded = false;
-            g.add(row);
-            return row;
-        };
-        const choice = (g, key, title, options) => {
-            const row = new Adw.ComboRow({title, model: Gtk.StringList.new(options.map(([, label]) => label))});
-            let showing = false;
-            const show = () => {
-                showing = true;
-                row.selected = Math.max(0, options.findIndex(([id]) => id === settings.get_string(key)));
-                showing = false;
-            };
-            show();
-            settings.connect(`changed::${key}`, show);
-            row.connect('notify::selected', () => {
-                if (!showing)
-                    settings.set_string(key, options[row.selected][0]);
-            });
-            put(g, row);
-            return row;
-        };
-        const showIf = (row, test, ...keys) => {
-            const fade = new Adw.TimedAnimation({widget: row, value_from: 0, value_to: 1, duration: 200,
-                target: Adw.PropertyAnimationTarget.new(row, 'opacity')});
-            const update = () => {
-                const shown = row.visible;
-                row.visible = test();
-                if (row.visible && !shown)
-                    fade.play();
-            };
-            update();
-            keys.forEach(key => settings.connect(`changed::${key}`, update));
-        };
-        const color = (g, key, title) => {
-            const button = new Gtk.ColorDialogButton({dialog: new Gtk.ColorDialog({with_alpha: false}), valign: Gtk.Align.CENTER});
-            const row = new Adw.ActionRow({title, activatable_widget: button});
-            row.add_suffix(button);
-            put(g, row);
-            const show = () => {
-                const rgba = new Gdk.RGBA();
-                if (rgba.parse(settings.get_string(key)) && !rgba.equal(button.rgba))
-                    button.rgba = rgba;
-            };
-            show();
-            settings.connect(`changed::${key}`, show);
-            button.connect('notify::rgba', () => settings.set_string(key, button.rgba.to_string()));
-            return row;
-        };
+        const {spin, put, toggle, fold, choice, showIf, color} = rowsFor(settings);
         const is = (key, ...values) => values.includes(settings.get_string(key));
         const session = new Soup.Session({timeout: 20});
         const setPlace = (name, lat = 0, lon = 0) =>
@@ -162,12 +95,21 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         toggle(autohide, 'springy', _('Bar springs back in after hiding'));
 
         const appearance = page(_('Appearance'), 'applications-graphics-symbolic');
+        const looks = () => {
+            if (!settings.get_boolean('update-looks'))
+                return;
+            settings.set_boolean('update-looks', false);
+            window.set_visible_page(appearance);
+        };
+        settings.connect('changed::update-looks', looks);
+        looks();
         const bar = group(appearance, _('Bar'));
         choice(bar, 'design', _('Design'), [['silver', _('Silver Dock')], ['float', _('Floating')], ['clear', _('Transparent')]]);
         // Floating always has them, and they split the top bar's content: none without it in the dock.
         showIf(toggle(bar, 'islands', _('Separate islands for menu, apps and clock')),
             () => is('design', 'silver') && topBarInDock(), 'design', 'position', 'keep-top-bar');
         spin(bar, 'margin', _('Distance from screen edge'), 0, 48, 1);
+        const united = () => settings.get_boolean('shell-colors');
         const hasBar = () => is('design', 'silver') || is('design', 'float') && topBarInDock();
         const hasSurface = () => hasBar() || !topBarInDock() && settings.get_boolean('style-top-bar');
         const surfaceKeys = ['design', 'position', 'keep-top-bar', 'style-top-bar'];
@@ -186,9 +128,12 @@ export default class SilverDockPrefs extends ExtensionPreferences {
             ['dark', _('Dark')], ['system', _('As the system')]]), () => is('colors', 'dock') && hasSurface(),
             'colors', ...surfaceKeys);
         showIf(color(colors, 'color', _('Color')), () => is('colors', 'custom') && hasSurface(), 'colors', ...surfaceKeys);
-        showIf(spin(colors, 'opacity', _('Background opacity (%)'), 0, 100, 5), () => !is('colors', 'theme') && hasSurface(),
-            'colors', ...surfaceKeys);
+        showIf(spin(colors, 'opacity', _('Background opacity (%)'), 0, 100, 5), () => (!is('colors', 'theme') || united()) && hasSurface(),
+            'colors', 'shell-colors', ...surfaceKeys);
         showIf(toggle(colors, 'dynamic-opacity', _('Opaque while a window touches the bar')), hasSurface, ...surfaceKeys);
+        const shell = toggle(colors, 'shell-colors', _('Shell in the dock\'s color'));
+        shell.subtitle = _('Menus, quick settings, calendar, notifications and dialogs');
+        showIf(shell, () => hasSurface() && !is('design', 'clear'), ...surfaceKeys);
         const icons = group(appearance, _('Icons'));
         spin(icons, 'icon-size', _('Icon size'), 24, 96, 2);
         toggle(icons, 'highlight-active', _('Highlight the active app'));
@@ -233,6 +178,9 @@ export default class SilverDockPrefs extends ExtensionPreferences {
         fillTray();
         settings.connect('changed::tray-known', fillTray);
         showIf(toggle(trayIcons, 'tray-pill', _('Pill behind the tray icons')), topBarInDock, 'position', 'keep-top-bar');
+
+        clock?.addClockGroup(window, contents, group(contents, _('Desktop')),
+            this.getSettings(`${this.metadata['settings-schema']}.clock`), settings, _);
 
         const behavior = page(_('Behavior'), 'input-mouse-symbolic');
         const clicks = group(behavior, _('Clicks and scrolling'));

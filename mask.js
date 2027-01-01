@@ -29,7 +29,7 @@ float box(vec2 p, float a, float l) {
 }`;
 
 const MASK = `
-    vec2 p = cogl_tex_coord_in[0].xy * vec2(width, height);
+    vec2 p = cogl_tex_coord_in[0].xy * (vec2(width, height) + 3.0) - 2.0;
     float d = min(min(box(p, a0, l0), box(p, a1, l1)), min(box(p, a2, l2), box(p, a3, l3)));
     cogl_color_out *= clamp(0.5 - d, 0.0, 1.0);`;
 
@@ -43,7 +43,7 @@ class RoundedMask extends Clutter.ShaderEffect {
             return;
         this.set_shader_source(`uniform sampler2D tex;${DECLARATIONS}
 void main() {
-    cogl_color_out = texture2D(tex, cogl_tex_coord_in[0].xy);${MASK}
+    cogl_color_out = cogl_color_in * texture2D(tex, cogl_tex_coord_in[0].xy);${MASK}
 }`);
         this.set_uniform_value('tex', 0);
     }

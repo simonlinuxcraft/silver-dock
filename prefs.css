@@ -67,3 +67,81 @@
 .silver-dock-prefs switch:checked > slider {
     background-color: @dock_bg;
 }
+
+.silver-dock-clock-preview {
+    background: linear-gradient(#5d6f7e, #36424c);
+    border-radius: 12px;
+}
+
+.silver-dock-clock-card {
+    padding: 8px 14px;
+    color: @dock_text;
+    background-color: alpha(@dock_bg, 0.8);
+    border: 1px solid alpha(@dock_fg, 0.3);
+    border-radius: 12px;
+}
+
+.silver-dock-clock-tile {
+    padding: 6px;
+    color: #eceeef;
+    background: linear-gradient(#5d6f7e, #36424c);
+    border: 2px solid transparent;
+    border-radius: 12px;
+}
+
+.silver-dock-clock-tile:checked {
+    border-color: @dock_text;
+}
+
+.silver-dock-clock-spot {
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.silver-dock-clock-dot {
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0;
+    border-radius: 99px;
+}
+
+.silver-dock-clock-dot:checked {
+    outline: 2px solid @dock_text;
+    outline-offset: 2px;
+}
+
+.silver-dock-clock-dot-ff6a3d,
+.silver-dock-clock-dot-ff6a3d:checked {
+    background: #ff6a3d;
+}
+
+.silver-dock-clock-dot-f2a93b,
+.silver-dock-clock-dot-f2a93b:checked {
+    background: #f2a93b;
+}
+
+.silver-dock-clock-dot-8fbf6a,
+.silver-dock-clock-dot-8fbf6a:checked {
+    background: #8fbf6a;
+}
+
+.silver-dock-clock-dot-e5484d,
+.silver-dock-clock-dot-e5484d:checked {
+    background: #e5484d;
+}
+
+.silver-dock-clock-dot-e58fa0,
+.silver-dock-clock-dot-e58fa0:checked {
+    background: #e58fa0;
+}
+
+.silver-dock-clock-dot-3fa79a,
+.silver-dock-clock-dot-3fa79a:checked {
+    background: #3fa79a;
+}
+
+.silver-dock-clock-dot-c9cdd0,
+.silver-dock-clock-dot-c9cdd0:checked {
+    background: #c9cdd0;
+}

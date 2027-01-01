@@ -161,6 +161,9 @@
       <default>'#1c1d21'</default>
       <summary>Background color as a CSS color, used when colors is custom</summary>
     </key>
+    <key name="shell-colors" type="b">
+      <default>false</default>
+    </key>
     <key name="tint-icons" type="b">
       <default>false</default>
       <summary>Show the icons in the row in one tone of icon-color</summary>
@@ -321,6 +324,139 @@
     <key name="update-request" type="b">
       <default>false</default>
       <summary>Set by the preferences to open the update window, the shell resets it</summary>
+    </key>
+    <key name="update-seen" type="s">
+      <default>''</default>
+      <summary>The version whose welcome note was shown</summary>
+    </key>
+    <key name="update-looks" type="b">
+      <default>false</default>
+      <summary>Set by the shell to open the preferences on the appearance page, the preferences reset it</summary>
+    </key>
+  </schema>
+  <schema id="org.gnome.shell.extensions.silver-dock.clock" path="/org/gnome/shell/extensions/silver-dock/clock/">
+    <key name="enabled" type="b">
+      <default>false</default>
+      <summary>A clock on the desktop</summary>
+    </key>
+    <key name="design" type="s">
+      <default>'dock'</default>
+      <summary>dock for a card in the look of the dock, or a design from clockfaces.js</summary>
+    </key>
+    <key name="size" type="i">
+      <range min="160" max="420"/>
+      <default>200</default>
+      <summary>Size in pixels</summary>
+    </key>
+    <key name="opacity" type="i">
+      <range min="0" max="100"/>
+      <default>100</default>
+      <summary>Opacity of the clock face in percent</summary>
+    </key>
+    <key name="accent" type="s">
+      <default>''</default>
+      <summary>Accent color as rgb(), empty for the design's own</summary>
+    </key>
+    <key name="ink" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Text on the wallpaper: auto, light or dark</summary>
+    </key>
+    <key name="font" type="s">
+      <default>''</default>
+      <summary>Font of the digital designs with large digits, empty for the design's own</summary>
+    </key>
+    <key name="panel" type="b">
+      <default>false</default>
+      <summary>A surface behind the designs without one</summary>
+    </key>
+    <key name="shadow" type="b">
+      <default>true</default>
+      <summary>Soft shadow</summary>
+    </key>
+    <key name="hours" type="s">
+      <choices>
+        <choice value="system"/>
+        <choice value="24"/>
+        <choice value="12"/>
+      </choices>
+      <default>'system'</default>
+      <summary>Time format</summary>
+    </key>
+    <key name="seconds" type="b">
+      <default>true</default>
+      <summary>Show the seconds</summary>
+    </key>
+    <key name="sweep" type="b">
+      <default>false</default>
+      <summary>The second hand glides</summary>
+    </key>
+    <key name="date" type="b">
+      <default>false</default>
+      <summary>Show the date</summary>
+    </key>
+    <key name="date-format" type="s">
+      <choices>
+        <choice value="long"/>
+        <choice value="short"/>
+        <choice value="iso"/>
+      </choices>
+      <default>'long'</default>
+      <summary>Date format</summary>
+    </key>
+    <key name="weekday" type="b">
+      <default>true</default>
+      <summary>Show the weekday</summary>
+    </key>
+    <key name="week" type="b">
+      <default>false</default>
+      <summary>Show the week number</summary>
+    </key>
+    <key name="zone" type="s">
+      <default>''</default>
+      <summary>Time zone, empty for the local one</summary>
+    </key>
+    <key name="east" type="b">
+      <default>false</default>
+      <summary>Quarter hours the eastern German way in the words design</summary>
+    </key>
+    <key name="place" type="i">
+      <range min="0" max="8"/>
+      <default>0</default>
+      <summary>Place on the screen, row by row from the top left</summary>
+    </key>
+    <key name="dx" type="i">
+      <default>0</default>
+      <summary>Horizontal distance from that place</summary>
+    </key>
+    <key name="dy" type="i">
+      <default>0</default>
+      <summary>Vertical distance from that place</summary>
+    </key>
+    <key name="screen" type="s">
+      <choices>
+        <choice value="primary"/>
+        <choice value="other"/>
+        <choice value="all"/>
+      </choices>
+      <default>'primary'</default>
+      <summary>Monitors to show it on</summary>
+    </key>
+    <key name="locked" type="b">
+      <default>false</default>
+      <summary>Not movable with the mouse</summary>
+    </key>
+    <key name="click-through" type="b">
+      <default>false</default>
+      <summary>Clicks go to the desktop</summary>
+    </key>
+    <key name="open-page" type="b">
+      <default>false</default>
+      <summary>Set by the shell to open the preferences on the clock page, the preferences reset it</summary>
     </key>
   </schema>
 </schemalist>

@@ -34,6 +34,7 @@ holds the top bar's menu, clock, tray and system menu.
 - Trash and drives with open, empty and eject, the downloads folder with its newest files, the system load as a small gauge
 - Recent files in an app's right click menu
 - The weather next to the clock with a forecast on click (Open-Meteo, for a place you type in). Off by default, when on, Open-Meteo sees the place and your IP address
+- A clock on the desktop, off by default: a card in the look of the dock or one of 25 plain designs, analog and digital. Place, size, time zone and date to taste, drag it with the mouse. It draws everything itself and never goes online
 - Tray icons collected behind an arrow, the ones you pick stay in the bar
 - Over a fullscreen window the bar stays out of the way. The ArcMenu key brings it along, after a click on the bar it stays for the volume and the other menus until Escape or a click back into the window
 - Separators, a soft shadow, autohide, opaque while a window touches the bar. A hidden bar comes back when the pointer pushes against the edge or an app asks for attention
@@ -59,7 +60,7 @@ Switch other docks off (ubuntu-dock, dash-to-dock, dash-to-panel).
 after `version-name` in `metadata.json`, and install it as above:
 
 ```
-gnome-extensions pack --force --podir=po --extra-source=LICENSE --extra-source=prefs.css $(ls *.js | grep -vE '^(extension|prefs)\.js$' | sed 's/^/--extra-source=/') .
+gnome-extensions pack --force --podir=po --extra-source=LICENSE --extra-source=prefs.css --extra-source=clockdata $(ls *.js | grep -vE '^(extension|prefs)\.js$' | sed 's/^/--extra-source=/') .
 mv silver-dock@simonlinuxcraft.github.io.shell-extension.zip silverdock-v$(sed -n 's/.*"version-name": "\(.*\)".*/\1/p' metadata.json).zip
 ```
 
@@ -74,6 +75,7 @@ differences live in `compat.js`.
 
 ```
 gjs -m test/layout-test.js   # hover math
+gjs -m test/clock-test.js    # all clock designs keep to the size
 gjs -m test/colors-test.js   # GTK theme colors
 gjs -m test/version-test.js  # version compare, release notes
 test/smoke.sh                # headless GNOME Shell: enable/disable, settings, prefs, demo apps
@@ -89,7 +91,7 @@ For a new GNOME release add it to `shell-version` in `metadata.json` and run the
 `po/` holds the catalogs, `test/smoke.sh` compiles them into `locale/`. After changing texts:
 
 ```
-xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --package-name=silver-dock -o po/silver-dock.pot dock.js files.js media.js places.js prefs.js previews.js tray.js update.js weather.js
+xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --package-name=silver-dock -o po/silver-dock.pot clockprefs.js dock.js files.js media.js places.js prefs.js previews.js tray.js update.js weather.js
 msgmerge --update po/de.po po/silver-dock.pot
 ```
 
@@ -103,7 +105,8 @@ Never remove or rename a settings key: until the next login the old code runs on
 
 ## License
 
-GPL-2.0-or-later, see `LICENSE`.
+GPL-2.0-or-later, see `LICENSE`. The outlines in `clockdata/fonts` come from free fonts, their licenses (OFL, Ubuntu Font
+Licence) lie next to them.
 
 Silver Dock is free of charge and comes as is, without warranty of any kind. As far as the law
 allows, the author is not liable for damage from using, installing or updating it. Sections 11

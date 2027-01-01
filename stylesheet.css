@@ -133,10 +133,6 @@
     background-color: rgba(255, 255, 255, 0.95);
 }
 
-.silver-dock.glide .silver-dock-dot {
-    transition-duration: 250ms;
-}
-
 /* Themes light up the clock's inner .clock, not its button. */
 #panel.silver-dock.lift-buttons .panel-button:hover,
 #panel.silver-dock.lift-buttons .panel-button.clock-display:hover,
@@ -446,4 +442,8 @@
 
 .silver-dock-update .silver-dock-update-button:focus {
     box-shadow: inset 0 0 0 2px rgba(127, 127, 127, 0.8);
+}
+
+.silver-dock-desk-time {
+    font-feature-settings: "tnum";
 }

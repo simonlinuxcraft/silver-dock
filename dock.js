@@ -6,7 +6,6 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
-import * as Background from 'resource:///org/gnome/shell/ui/background.js';
 import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
@@ -15,12 +14,13 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {COLORS, dockColors, parseColor} from './colors.js';
+import {BRIGHT, COLORS, INK, dockColors, parseColor} from './colors.js';
 import {Color, HAS_ACCENT, setVertical, trustHover} from './compat.js';
 import {badgeOf, countText, progressOf} from './launcher.js';
 import {dropIndex, hover, rest, STYLES} from './layout.js';
 import {TwoLineClock} from './clock.js';
 import {RoundedMask} from './mask.js';
+import {blurredWallpaper} from './backdrop.js';
 import {mediaSection} from './media.js';
 import {DOWNLOADS, SYSMON, TRASH, driveMounts, openPlace, placeActions, placeIcon, placeName} from './places.js';
 import {downloadsSection, recentSection} from './files.js';
@@ -190,7 +190,10 @@ export class Dock {
             'motion-event', (actor, event) => {
                 const [, x, y] = actor.transform_stage_point(...event.get_coords());
                 this._pointer = this._vertical ? y : x;
-                this._animate();
+                if (STYLES[this._style].eased && this._slotsAt(this._pointer) === this._animatedSlots)
+                    this._placeLabel();
+                else
+                    this._animate();
                 return Clutter.EVENT_PROPAGATE;
             }, this);
         // Moving the bar mid layout pass leaves it unallocated for a frame.
@@ -290,20 +293,21 @@ export class Dock {
         const themed = mode === 'theme';
         const scheme = this._settings.get_string('scheme');
         const night = scheme === 'system' ? this._ext.prefersDark() : scheme !== 'light';
-        const colors = themed ? this._ext.themeColors()
+        const united = this._settings.get_boolean('shell-colors') && !this._clear;
+        const colors = themed ? united ? this._ext.gtkThemeColors() : this._ext.themeColors()
             : dockColors(this._settings, night, () => this._ext.wallpaperColor());
         this._light = Boolean(colors.light);
-        this._themed = themed;
-        const ink = this._light && this._settings.get_int('opacity') >= 50;
+        this._themed = themed && !united;
         this.colors = colors;
         const tint = this._settings.get_boolean('tint-icons') && parseColor(this._settings.get_string('icon-color'));
         const [red, green, blue] = tint ? tint.split(',').map(Number) : [];
         this._tint = tint ? new Color({red, green, blue, alpha: 255}) : null;
         this._fg = this._clear ? COLORS.fg : colors.fg;
-        const bright = !themed && !ink;
-        const opacity = themed ? colors.alpha : this._settings.get_int('opacity') / 100;
+        this._geom.opacity = this._themed ? colors.alpha : this._settings.get_int('opacity') / 100;
+        const opacity = this._shownOpacity();
+        const ink = this._light && opacity >= 0.5;
+        const bright = !this._themed && !ink;
         this._inkBar(opacity);
-        this._geom.opacity = opacity;
         this._accent = colors.accent ?? null;
         // The stylesheet's system accent needs GNOME 47.
         setClass(this._bar, 'themed', themed && HAS_ACCENT);
@@ -349,6 +353,28 @@ export class Dock {
         });
         this.updateDots();
         this.queueCheck();
+        this._paintShell();
+        if (this._primary)
+            this._ext.deskClock?.restyle();
+    }
+
+    look() {
+        const {opacity} = this._geom;
+        const text = this._themed ? this.colors.fg : this._light && opacity >= 0.5 ? INK : BRIGHT;
+        return {bg: this.colors.bg, border: this.colors.border, text, opacity, bare: this._clear,
+            radius: this._settings.get_int('radius'), shadow: this._settings.get_boolean('shadow')};
+    }
+
+    _paintShell() {
+        if (!this._primary)
+            return;
+        const get = key => this._settings.get_boolean(key);
+        if (get('shell-colors') && !this._clear) {
+            this._ext.shellColors.paint(this.colors, this._settings.get_int('radius'), get('shadow'),
+                this._bgOpacity / 255);
+        } else {
+            this._ext.shellColors.clear();
+        }
     }
 
     // What belongs to the bar's surface fades with its background: the separators and the tray's pill.
@@ -390,14 +416,8 @@ export class Dock {
     _setBlur(on) {
         const m = Main.layoutManager.monitors[this.monitorIndex];
         if (on && !this._blur && m) {
-            this._wallpaper = new Clutter.Actor({visible: false, x: m.x, y: m.y, width: m.width, height: m.height});
-            Main.uiGroup.add_child(this._wallpaper);
-            this._backgrounds = new Background.BackgroundManager({
-                container: this._wallpaper, monitorIndex: this.monitorIndex, controlPosition: false,
-            });
-            this._blurEffect = new Shell.BlurEffect({mode: Shell.BlurMode.ACTOR});
-            this._wallpaper.add_effect(this._blurEffect);
-            this._clone = new Clutter.Clone({source: this._wallpaper});
+            this._wallpaper = blurredWallpaper(this.monitorIndex);
+            this._clone = new Clutter.Clone({source: this._wallpaper.actor});
             this._blur = new St.Widget({clip_to_allocation: true});
             this._blur.add_child(this._clone);
             this._mask = new RoundedMask();
@@ -409,14 +429,13 @@ export class Dock {
             this._blur.get_allocation_box();
             Main.layoutManager.removeChrome(this._blur);
             this._blur.destroy();
-            this._backgrounds.destroy();
             this._wallpaper.destroy();
-            this._blur = this._clone = this._mask = this._blurEffect = this._backgrounds = this._wallpaper = null;
+            this._blur = this._clone = this._mask = this._wallpaper = null;
         }
         if (!this._blur)
             return;
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._blurEffect.radius = this._settings.get_int('blur-radius') * scale;
+        this._wallpaper.effect.radius = this._settings.get_int('blur-radius') * scale;
     }
 
     _placeBlur(x, y, width, height, spans) {
@@ -424,7 +443,7 @@ export class Dock {
             return;
         this._blur.set_position(x, y);
         this._blur.set_size(width, height);
-        this._clone.set_position(this._wallpaper.x - x, this._wallpaper.y - y);
+        this._clone.set_position(this._wallpaper.actor.x - x, this._wallpaper.actor.y - y);
         this._mask.setShape(width, height, this._settings.get_int('radius') * this._scale, this._vertical, spans);
     }
 
@@ -883,9 +902,7 @@ export class Dock {
         trustHover(button);
         button.connect('notify::hover', () => {
             if (button.hover) {
-                if (app && this._settings.get_boolean('previews') && !this._dragging && !this._menuOpen() && !this._hold)
-                    this._previews.hoverIcon(app, button, this._side);
-                this._showLabel(item);
+                this._hoverItem(item);
             } else {
                 this._hideLabel(item);
                 this._previews.leaveIcon();
@@ -1193,6 +1210,19 @@ export class Dock {
         this._updateAutohide();
     }
 
+    _away() {
+        return this._hidden || Boolean(this._bar.get_transition(this._across.replace('_', '-')));
+    }
+
+    _hoverItem(item) {
+        if (this._away())
+            return;
+        const {app, button} = item;
+        if (app && this._settings.get_boolean('previews') && !this._dragging && !this._menuOpen() && !this._hold)
+            this._previews.hoverIcon(app, button, this._side);
+        this._showLabel(item);
+    }
+
     // Fades in only from hidden, between icons it just moves.
     _showLabel(item) {
         if (!this._settings.get_boolean('tooltips') || this._hidden || this._dragging || this._menuOpen() ||
@@ -1306,7 +1336,7 @@ export class Dock {
     _easeAmount() {
         if (STYLES[this._style].eased)
             return;
-        this._amount.ease(this._row.hover || this._keyFocus ? 1 : 0, {
+        this._amount.ease(this._row.hover && !this._away() || this._keyFocus ? 1 : 0, {
             duration: 150,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
@@ -1628,6 +1658,10 @@ export class Dock {
         return this._vertical ? [y, height, x, width] : [x, width, y, height];
     }
 
+    _slotsAt(pointer) {
+        return this._centers.flatMap((c, i) => Math.abs(pointer - c) / this._geom.slot <= 0.5 ? [i] : []).join();
+    }
+
     _animate() {
         const {zoom, peak, slot, margin} = this._geom;
         const n = this._items.length;
@@ -1639,7 +1673,8 @@ export class Dock {
             if (ok)
                 this._pointer = this._vertical ? y : x;
         }
-        const hovered = eased ? Number(this._row.hover || this._keyFocus !== null) : this._amount.value;
+        this._animatedSlots = this._slotsAt(this._pointer);
+        const hovered = eased ? Number(this._row.hover && !this._away() || this._keyFocus !== null) : this._amount.value;
         const {scales, lifts, shifts, left, right} = hover(
             this._style, n, slot, this._pointer, zoom, this._dragging ? 0 : hovered, this._gaps);
 
@@ -1726,7 +1761,7 @@ export class Dock {
         if (button === this._bar)
             button = null;
         if (!press)
-            this._hoverButton(button);
+            this._hoverButton(this._away() ? null : button);
         // A right click opens ArcMenu's context menu, not the menu.
         else if (this._settings.get_boolean('warp') &&
             (type === Clutter.EventType.TOUCH_BEGIN || event.get_button() !== Clutter.BUTTON_SECONDARY))
@@ -2003,14 +2038,18 @@ export class Dock {
             win.showing_on_its_workspace() && !win.is_skip_taskbar() && win.get_frame_rect().overlap(rect));
     }
 
+    _shownOpacity() {
+        return this._touched ? Math.max(this._geom.opacity, 0.95) : this._geom.opacity;
+    }
+
     _updateOpacity() {
-        const {opacity} = this._geom;
-        const touched = this._settings.get_boolean('dynamic-opacity') && this._windowsOverlap(4 * this._scale);
-        const target = Math.round(255 * (touched ? Math.max(opacity, 0.95) : opacity));
+        this._touched = this._settings.get_boolean('dynamic-opacity') && this._windowsOverlap(4 * this._scale);
+        const target = Math.round(255 * this._shownOpacity());
         if (target === this._bgOpacity)
             return;
         this._bgOpacity = target;
-        this._bg.ease({opacity: target, duration: 250, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this._bg.ease({opacity: target, duration: 250, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            onComplete: () => this._paintShell()});
         this._inkBar(target / 255);
         if (this._dressed)
             Main.panel.set_style(`${this._panelCss}${target / 255});`);
@@ -2064,6 +2103,8 @@ export class Dock {
             this._hideLabel();
             if (this._ownsPreviews())
                 this._previews.hide();
+            this._removeBarrier();
+            this._updateBarrier(true);
         }
         const spring = !hidden && this._settings.get_boolean('springy');
         const params = !hidden && this._grabSource() ? {duration: 0} : spring
@@ -2072,14 +2113,26 @@ export class Dock {
         const out = -this._dir;
         const [, , , thick] = this._barAxes();
         const shadow = this._settings.get_boolean('shadow') ? SHADOW * this._scale : 0;
-        // A 1 px strip stays on screen and catches the pointer.
-        this._bar.ease({...params, [this._across]: hidden ? out * (thick - 1) : 0, onComplete: () => {
+        const target = hidden ? out * (thick + shadow) : 0;
+        if (!hidden)
+            this._bar[this._across] = this._bg[this._across];
+        this._bar.ease({...params, [this._across]: target, onComplete: () => {
+            // A 1 px strip stays on screen and catches the pointer.
+            if (hidden)
+                this._bar[this._across] = out * (thick - 1);
             this._syncHover();
+            if (!hidden) {
+                this._easeAmount();
+                this._animate();
+                const item = this._items.find(({button}) => button.hover);
+                if (item)
+                    this._hoverItem(item);
+            }
             // Otherwise ArcMenu's hotkey opens the menu off its button on a hidden bar.
             if (!hidden && this._grabSource())
                 global.stage.get_grab_actor().queue_relayout();
         }});
         for (const actor of [this._bg, this._blur].filter(Boolean))
-            actor.ease({...params, [this._across]: hidden ? out * (thick + shadow) : 0});
+            actor.ease({...params, [this._across]: target});
     }
 }

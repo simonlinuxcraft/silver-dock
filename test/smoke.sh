@@ -171,6 +171,7 @@ if ! env GI_TYPELIB_PATH=/usr/lib/gnome-shell/girepository-1.0 LD_LIBRARY_PATH=/
 fi
 switch Disable "$uuid"; expect INACTIVE
 switch Enable "$uuid"; expect ACTIVE
+set_key shell-colors true
 set_key icon-size 48
 set_key zoom 1.0
 set_key margin 0
@@ -200,6 +201,10 @@ for key in downloads system-monitor recent-files weather tray-overflow; do set_k
 set_key tray-pinned "['silver-dock-demo-1']"
 # A few load samples get painted.
 sleep 5
+if [[ $(gsettings --schemadir "$root/schemas" get "$schema" update-seen) == "''" ]]; then
+    echo "FAIL: the welcome note never came"
+    exit 1
+fi
 set_key keep-top-bar true
 set_key colors custom
 set_key color "'rgb(236,1,1)'"
@@ -237,6 +242,35 @@ set_key autohide true
 sleep 1
 set_key edge-pressure false
 sleep 1
+set_clock() { gsettings --schemadir "$root/schemas" set "$schema.clock" "$@"; }
+set_clock enabled true
+sleep 1
+set_clock screen all
+set_clock seconds true
+set_clock date true
+set_clock week true
+designs=$(sed -n "s/^    \([a-z]*\): x => .*/\1/p" "$root/clockfaces.js")
+if (( $(wc -w <<<"$designs") != 25 )); then
+    echo "FAIL: expected 25 clock designs, got $(wc -w <<<"$designs")"
+    exit 1
+fi
+for design in $designs; do set_clock design "$design"; sleep 0.15; done
+set_clock design flat
+set_clock sweep true
+set_clock accent "'rgb(300,0,0)'"
+set_clock zone "'Not/AZone'"
+set_clock place 8
+set_clock dx 99999
+sleep 1
+set_clock design "'gone'"
+sleep 0.3
+set_clock design dock
+for _ in 1 2 3; do set_clock enabled false; set_clock enabled true; done
+sleep 0.5
+switch Disable "$uuid"; expect INACTIVE
+switch Enable "$uuid"; expect ACTIVE
+sleep 0.5
+gsettings --schemadir "$root/schemas" reset-recursively "$schema.clock"
 gsettings --schemadir "$root/schemas" reset-recursively "$schema"
 sleep 1
 expect ACTIVE
@@ -250,7 +284,8 @@ fi
 if [[ $x11 ]]; then
     noise+="|Can't update stage views actor unnamed \[Meta(Window|Surface)ActorX11\]"
 fi
-if grep -n -B2 -A8 "$uuid" "$work/shell.log" | grep -iE 'error|warning|critical' | grep -vE "$noise" ||
+if grep -nE 'Silver Dock: clock' "$work/shell.log" ||
+    grep -n -B2 -A8 "$uuid" "$work/shell.log" | grep -iE 'error|warning|critical' | grep -vE "$noise" ||
     grep -nE 'Clutter-|St-CRITICAL|GObject-CRITICAL|GLSL' "$work/shell.log" | grep -vE "$noise"; then
     echo "FAIL: errors from the extension"
     exit 1

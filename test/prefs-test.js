@@ -3,6 +3,7 @@ import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Gtk from 'gi://Gtk';
 
 GLib.setenv('GSETTINGS_BACKEND', 'memory', true);
 Gio.Resource.load('/usr/share/gnome-shell/org.gnome.Shell.Extensions.src.gresource')._register();
@@ -68,6 +69,10 @@ check(settings.get_string('icon-color') === 'rgb(0,255,0)', 'icon color button n
 settings.set_string('colors', 'theme');
 check(rows['Colors from'].selected === 1, 'colors key not shown in the combo');
 check(!rows['Color'].visible && !rows['Background opacity (%)'].visible, 'color rows shown with theme colors');
+settings.set_boolean('shell-colors', true);
+check(rows['Background opacity (%)'].visible && rows['Opaque while a window touches the bar'].visible &&
+    rows['Blur the wallpaper behind the bar'].visible, 'surface rows hidden with the shell colors');
+settings.set_boolean('shell-colors', false);
 settings.set_string('colors', 'dock');
 check(!rows['Color'].visible && rows['Background opacity (%)'].visible, 'wrong color rows for the dock colors');
 settings.set_string('animation', 'lift');
@@ -113,6 +118,8 @@ check(rows['Installs three days after the release'].visible, 'auto update notice
 check(settings.get_string('updates') === 'auto', 'updates combo not written');
 rows['Check for updates'].emit('activated');
 check(settings.get_boolean('update-request'), 'update window not requested');
+settings.set_boolean('update-looks', true);
+check(window.visible_page?.title === 'Appearance' && !settings.get_boolean('update-looks'), 'appearance page not opened for the welcome note');
 rows['Design'].selected = 1;
 check(settings.get_string('design') === 'float', 'design combo not written');
 check(!rows['Separate islands for menu, apps and clock'].visible, 'islands row shown with the floating design');
@@ -162,6 +169,24 @@ for (const [title, key] of [['Separators', 'separators'], ['Shadow', 'shadow'],
     rows[title][prop] = !settings.get_boolean(key);
     check(rows[title][prop] === settings.get_boolean(key), `${key} switch not written`);
 }
+
+const clock = prefs.getSettings(`${metadata['settings-schema']}.clock`);
+check(!clock.get_boolean('enabled') && !rows['Clock settings'].visible, 'desktop clock not off by default');
+rows['Clock on the desktop'].active = true;
+check(clock.get_boolean('enabled') && rows['Clock settings'].visible, 'clock switch not written');
+rows['Clock settings'].emit('activated');
+const clockRow = title => find(child => child instanceof Adw.PreferencesRow && child.title === title).at(-1);
+check(clockRow('Size') && !clockRow('Accent color').visible, 'clock page wrong for the dock design');
+clock.set_string('design', 'plain');
+check(clockRow('Accent color').visible && clockRow('Font').visible, 'clock rows hidden for the plain design');
+find(child => child instanceof Gtk.Scale, clockRow('Size')).at(-1).set_value(200);
+check(clock.get_int('size') === 200, 'clock size not written');
+clockRow('Design').emit('activated');
+for (const id of ['Flat', 'Words', 'Silver Dock']) {
+    find(child => child instanceof Gtk.ToggleButton && child.tooltip_text === id).at(-1).emit('clicked');
+    check(clock.get_int('size') === 200, `clock size lost with ${id}`);
+}
+clockRow('Reset the clock')?.emit('activated');
 
 // The tray list follows tray-known, written by the shell, and writes tray-pinned.
 settings.set_strv('tray-known', ['steam\tSteam & Co', 'discord\tDiscord']);

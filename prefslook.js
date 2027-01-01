@@ -3,10 +3,7 @@ import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
-import {COLORS, dockColors, gtkColors, luma, wallpaperColor} from './colors.js';
-
-const INK = '28, 29, 33';
-const BRIGHT = '242, 243, 245';
+import {BRIGHT, INK, dockColors, gtkColors, themeWindow, wallpaperColor} from './colors.js';
 
 const WHEEL_STEP = 40;
 const WHEEL_LEAD = 120;
@@ -67,9 +64,7 @@ export function dressWindow(window, settings, path) {
         const themed = settings.get_string('colors') === 'theme';
         let colors;
         if (themed) {
-            const bg = gtkColors(iface, paint).bg ?? COLORS.bg;
-            const light = luma(bg) > 120;
-            colors = {bg, fg: light ? INK : BRIGHT, border: 'none', light};
+            colors = themeWindow(gtkColors(iface, paint).bg);
         } else {
             colors = dockColors(settings, night, () => wallpaperColor(background, dark, paint));
         }

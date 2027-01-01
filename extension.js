@@ -7,12 +7,13 @@ import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {COLORS, gtkColors, wallpaperColor} from './colors.js';
+import {COLORS, gtkColors, themeWindow, wallpaperColor} from './colors.js';
 import {Dock} from './dock.js';
 import {LauncherEntries, NotificationCounts} from './launcher.js';
 import {MediaPlayers} from './media.js';
 import {TrashWatcher} from './places.js';
 import {WindowPreviews} from './previews.js';
+import {ShellColors} from './shellcolors.js';
 import {SystemLoad} from './sysload.js';
 import {clockButton} from './takeover.js';
 import {TrayOverflow} from './tray.js';
@@ -41,6 +42,7 @@ export default class SilverDock extends Extension {
 
     _setup() {
         this.settings = this._store ??= this.getSettings();
+        this._clockSettings = this._clockStore ??= this.getSettings(`${this.metadata['settings-schema']}.clock`);
         this._iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this._background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
         this.volumes = Gio.VolumeMonitor.get();
@@ -49,6 +51,7 @@ export default class SilverDock extends Extension {
         this.notifications = new NotificationCounts(badges);
         this.media = new MediaPlayers();
         this.previews = new WindowPreviews(() => this._each(dock => dock.previewsChanged()));
+        this.shellColors = new ShellColors();
         this._docks = [];
         this._watched = new Set();
 
@@ -105,6 +108,8 @@ export default class SilverDock extends Extension {
 
         this._services();
         this._build(true);
+        this._clockSettings.connectObject('changed::enabled', () => this._syncDeskClock(), this);
+        this._syncDeskClock();
         this.updater = new Updater(this);
     }
 
@@ -114,7 +119,9 @@ export default class SilverDock extends Extension {
         this._watched?.forEach(win => win.set_icon_geometry(null));
         this._docks?.forEach(dock => dock.destroy());
         this.previews?.destroy();
+        this.shellColors?.clear();
         this.settings = null;
+        this._clockSettings = null;
         this._iface = null;
         this._background = null;
         this.volumes = null;
@@ -148,11 +155,13 @@ export default class SilverDock extends Extension {
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         this._watched?.forEach(win => win.disconnectObject(this));
         this.volumes?.disconnectObject(this);
-        for (const name of ['launcher', 'notifications', 'media', 'trash', 'load', 'tray', '_panelWeather', 'weather', 'updater']) {
+        for (const name of ['launcher', 'notifications', 'media', 'trash', 'load', 'tray', '_panelWeather', 'weather', 'updater', 'deskClock']) {
             this[name]?.destroy();
             this[name] = null;
         }
         this.settings?.disconnectObject(this);
+        this._clockSettings?.disconnectObject(this);
+        this._clockWanted = false;
         this._iface?.disconnectObject(this);
         this._background?.disconnectObject(this);
     }
@@ -180,6 +189,26 @@ export default class SilverDock extends Extension {
                 this[name] = null;
             }
         }
+    }
+
+    async _syncDeskClock() {
+        this._clockWanted = this._clockSettings.get_boolean('enabled');
+        if (!this._clockWanted) {
+            this.deskClock?.destroy();
+            this.deskClock = null;
+            return;
+        }
+        try {
+            const {DeskClock} = await import('./deskclock.js');
+            if (this._clockWanted)
+                this.deskClock ??= new DeskClock(this, this._clockSettings);
+        } catch (e) {
+            console.warn(`Silver Dock: clock not loaded, ${e.message}`);
+        }
+    }
+
+    clockLook() {
+        return this._docks?.[0]?.look() ?? null;
     }
 
     // A held spin button writes many steps per second, rebuild once after the last.
@@ -275,6 +304,7 @@ export default class SilverDock extends Extension {
     }
 
     _recolor() {
+        this.deskClock?.update();
         const colors = this.settings?.get_string('colors');
         if (['theme', 'wallpaper'].includes(colors) || colors === 'dock' && this.settings.get_string('scheme') === 'system')
             this._each(dock => dock.paint());
@@ -290,6 +320,11 @@ export default class SilverDock extends Extension {
 
     wallpaperColor() {
         return wallpaperColor(this._background, this.prefersDark(), () => this._recolor());
+    }
+
+    gtkThemeColors() {
+        const gtk = gtkColors(this._iface, () => this._recolor());
+        return {...themeWindow(gtk.bg), accent: gtk.accent};
     }
 
     // The shell theme's top bar colors from a hidden stand-in, the GTK theme fills in.

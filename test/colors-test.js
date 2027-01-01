@@ -2,7 +2,7 @@
 import GdkPixbuf from 'gi://GdkPixbuf';
 import GLib from 'gi://GLib';
 
-import {COLORS, averageColor, definedColor, dockColors, luma, mix, parseColor, wallpaperColor} from '../colors.js';
+import {COLORS, averageColor, definedColor, dockColors, luma, mix, parseColor, themeWindow, wallpaperColor} from '../colors.js';
 
 const check = (ok, msg) => {
     if (!ok)
@@ -65,5 +65,8 @@ check(dock({colors: 'dock'}) === COLORS && dock({colors: 'wallpaper'}) === COLOR
 check(dock({colors: 'dock', night: false}).light, 'the light scheme is light');
 const red = dock({colors: 'custom', color: '#ec0101'});
 check(red.bg === '236, 1, 1' && !red.light && red.fg === '247, 153, 153', 'own color with a lighter border');
+
+check(themeWindow('250, 250, 250').light && !themeWindow('31, 58, 95').light, 'dark text on a light window only');
+check(themeWindow(null).bg === COLORS.bg, 'a theme without a window color takes the dock color');
 
 print('colors ok');

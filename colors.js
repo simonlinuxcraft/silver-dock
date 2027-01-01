@@ -49,6 +49,15 @@ export function dockColors(settings, night, wallpaper) {
     return {bg: own, fg: shade, border: `1px solid rgba(${shade}, 0.5)`, light};
 }
 
+export const INK = '28, 29, 33';
+export const BRIGHT = '242, 243, 245';
+
+export function themeWindow(bg) {
+    bg ??= COLORS.bg;
+    const light = luma(bg) > 120;
+    return {bg, fg: light ? INK : BRIGHT, border: 'none', light};
+}
+
 export function averageColor(pixels, width, height, rowstride, channels) {
     const sum = [0, 0, 0];
     for (let y = 0; y < height; y++) {

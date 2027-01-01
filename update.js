@@ -22,6 +22,7 @@ const DAY = 24 * 60 * 60;
 const AUTO_WAIT = 3;
 const MAX_SIZE = 20 * 1024 * 1024;
 const BAR_WIDTH = 380;
+const WELCOME_WAIT = 5;
 
 Gio._promisify(Soup.Session.prototype, 'send_async');
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async');
@@ -47,6 +48,22 @@ export class Updater {
             },
             'changed::updates', () => this._schedule(60), this);
         this._schedule(60);
+
+        const version = ext.metadata['version-name'];
+        if (this._settings.get_boolean('intro') && this._settings.get_string('update-seen') !== version) {
+            this._welcome = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, WELCOME_WAIT, () => {
+                this._welcome = 0;
+                this._settings.set_string('update-seen', version);
+                this._notify(_('Welcome to Silver Dock %s').format(version), _('Have a look at the designs and colors.'),
+                    [[_('Appearance'), () => this._looks()]], () => this._looks());
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+    }
+
+    _looks() {
+        this._settings.set_boolean('update-looks', true);
+        this._ext.openPreferences();
     }
 
     _schedule(seconds) {
@@ -83,7 +100,7 @@ export class Updater {
         }
     }
 
-    _notify(title, body, actions) {
+    _notify(title, body, actions, activate = () => this.open()) {
         this._source?.destroy();
         const source = this._source = new MessageTray.Source({title: this._ext.metadata.name,
             iconName: 'software-update-available-symbolic'});
@@ -93,7 +110,7 @@ export class Updater {
         });
         Main.messageTray.add(source);
         const notification = new MessageTray.Notification({source, title, body});
-        notification.connect('activated', () => this.open());
+        notification.connect('activated', activate);
         actions.forEach(([label, action]) => notification.addAction(label, action));
         source.addNotification(notification);
     }
@@ -423,6 +440,8 @@ export class Updater {
         this._cancel?.cancel();
         if (this._timer)
             GLib.source_remove(this._timer);
+        if (this._welcome)
+            GLib.source_remove(this._welcome);
         this._settings.disconnectObject(this);
         this._session.abort();
         if (this._source) {
